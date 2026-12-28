@@ -25,7 +25,7 @@ LocalKit converts images, saves conversion presets, and inspects file metadata w
 
 ### Honest scope of the cross-platform app
 
-LocalKit is an **installable Progressive Web App**, not a native `.exe`, `.dmg`, or Android APK. It runs in current browsers on Windows, macOS, Linux, and Android, and it can be installed to its own window from a supported browser over HTTPS (or `localhost`). Offline caching and installation need that secure context. Opening `index.html` directly with `file://` still gives you the converter and local data tools, but no service worker and no install prompt.
+LocalKit is an **installable Progressive Web App**, not a native `.exe`, `.dmg`, or Android APK. It runs in current browsers on Windows, macOS, Linux, and Android, and it can be installed to its own window from a supported browser over HTTPS (or `localhost`). Offline caching and installation need that secure context. LocalKit must be served over HTTP(S): it loads HTML partials and native ES modules at startup, so opening `index.html` directly from disk (`file://`) does not work.
 
 ## Features in detail
 
@@ -101,7 +101,7 @@ What **background continuation** means here:
 
 ## Quick start
 
-No build step and no package install are needed.
+No build step and no package install are needed. Serve the folder over HTTP(S); opening `index.html` from disk does not work because the browser fetches HTML partials and JavaScript modules at startup.
 
 1. Clone the repository:
 
@@ -110,16 +110,14 @@ No build step and no package install are needed.
    cd LocalKit
    ```
 
-2. Serve the folder over local HTTP so the service worker and install prompt can work:
+2. Serve the folder over local HTTP:
 
    ```bash
    # Python 3
    python -m http.server 8080
    ```
 
-   Then open <http://localhost:8080>.
-
-   You can also open `index.html` directly in a browser for the converter itself. The offline app shell and installation need HTTP(S).
+   Then open <http://localhost:8080>. Use HTTPS or `localhost` for the service worker, offline cache, and install prompt.
 
 ## Install as an app
 
@@ -128,7 +126,7 @@ No build step and no package install are needed.
 3. On Android Chrome, choose **Install app** or **Add to Home screen**.
 4. After installation, launch LocalKit from the app icon. The shell is cached, so the workspace opens offline.
 
-The app shell cache is versioned in `sw.js`. When you change `index.html`, `styles.css`, `app.js`, the manifest, or the icons, bump `CACHE_NAME` so installed copies pick up the new files. Queue files and outputs are stored separately in IndexedDB.
+The app shell cache is versioned in `sw.js`. Its `SHELL_FILES` list names every file needed offline: the shell, styles, HTML partials, JavaScript modules, manifest, and icons. When you add, rename, or remove any of those files, update `SHELL_FILES` and bump `CACHE_NAME` so installed copies pick up the new files. Queue files and outputs are stored separately in IndexedDB.
 
 ## How to use
 
@@ -154,7 +152,7 @@ Data stored in the browser:
 | `localStorage` | `localkit-presets-v1` | Custom presets |
 | `localStorage` | `localkit-queue-open-v1` | Whether the queue drawer was open |
 | IndexedDB | `localkit-db` → `jobs` | Queued files and finished outputs, when **Keep queue after reload** is on |
-| Cache Storage | `localkit-shell-v0.2.0` | App shell files for offline use |
+| Cache Storage | `localkit-shell-v0.3.0` | App shell files (HTML, CSS, partials, modules, icons) for offline use |
 
 - **Settings → Clear local data** removes saved queue files, custom presets, and preferences, and resets the theme to Dark. It requires holding the reset control. Files already downloaded to your device are never touched.
 - Browser storage is best-effort. If IndexedDB is unavailable or quota is exceeded, the queue keeps working in memory and persistence is skipped. Large queues can reach browser or device storage limits.
@@ -198,11 +196,67 @@ Motion stays within roughly 150–300 ms and uses a spring-like easing curve. Ea
 
 ```text
 LocalKit/
-├── index.html            # Shell markup, views, drawer, modal, inline SVG icons
-├── styles.css            # Theme tokens, fixed dark islands, layout, components, motion
-├── app.js                # Queue, conversion, metadata readers, presets, persistence, events
-├── sw.js                 # Service worker: caches the app shell for offline use
-├── manifest.webmanifest  # Installable app metadata and icons
+├── index.html                  # Minimal shell: head, wrappers, include slots, boot script
+├── partials/                   # HTML fragments inserted at startup
+│   ├── icons.html
+│   ├── rail.html
+│   ├── topbar.html
+│   ├── bottom-nav.html
+│   ├── drawer.html
+│   ├── settings.html
+│   ├── overlays.html
+│   ├── components/
+│   │   ├── nav-items.html      # Shared by desktop rail and mobile bottom bar
+│   │   └── convert-button.html # Shared by Convert view and drawer footer
+│   └── views/
+│       ├── convert.html
+│       ├── inspector.html
+│       └── presets.html
+├── styles/
+│   ├── index.css               # Imports the modules in order
+│   ├── tokens.css
+│   ├── base.css
+│   ├── shell.css
+│   ├── convert.css
+│   ├── inspector.css
+│   ├── presets.css
+│   ├── drawer.css
+│   ├── overlays.css
+│   └── responsive.css
+├── js/
+│   ├── boot.js                 # Fetches partials, inserts them, then imports main.js
+│   ├── main.js                 # Boot, shared renderAll, events, persistence wiring
+│   ├── config.js
+│   ├── state.js
+│   ├── dom.js
+│   ├── storage.js
+│   ├── pwa.js
+│   ├── features/
+│   │   ├── converter.js
+│   │   ├── inspector.js
+│   │   ├── presets.js
+│   │   ├── queue.js
+│   │   ├── queue-view.js
+│   │   └── settings.js
+│   ├── image/
+│   │   ├── convert.js
+│   │   ├── metadata.js
+│   │   └── parsers/
+│   │       ├── avif.js
+│   │       ├── bmp.js
+│   │       ├── gif.js
+│   │       ├── jpeg.js
+│   │       ├── png.js
+│   │       └── webp.js
+│   └── ui/
+│       ├── context-menu.js
+│       ├── drawer.js
+│       ├── hold.js
+│       ├── navigation.js
+│       ├── theme.js
+│       └── toast.js
+├── sw.js                       # Service worker: explicit SHELL_FILES cache list
+├── manifest.webmanifest        # Installable app metadata and icons
 ├── icons/
 │   ├── icon-192.png
 │   ├── icon-512.png
@@ -212,7 +266,7 @@ LocalKit/
 └── .gitignore
 ```
 
-There is no framework, bundler, or runtime dependency. The app is plain HTML, CSS, and JavaScript.
+There is no framework, bundler, or runtime dependency. HTML partials are plain fragments fetched by `js/boot.js` and inserted into `<template data-include>` slots. Styles are native CSS `@import` modules. Scripts are native ES modules loaded without a build step. Each file stays small and focused, and the service worker caches the complete file list.
 
 ## Browser support
 
@@ -220,9 +274,10 @@ Built and tested in current desktop Chrome, including a mobile-sized touch viewp
 
 Requirements:
 
+- HTTP(S) serving (not `file://`) for fetched HTML partials and native ES modules
+- Native ES modules and `fetch`
 - `createImageBitmap` (with an `<img>` fallback for decoding)
 - Canvas 2D and `canvas.toBlob` with WebP, PNG, and JPEG output
-- ES2017+ JavaScript
 - Optional: service workers, `caches`, IndexedDB, and `beforeinstallprompt` for offline installation and queue persistence
 
 If a browser cannot encode the selected format, LocalKit marks that file as failed and suggests another format. If a browser does not support IndexedDB, the queue still works for the current tab and the persistence setting explains that storage is unavailable.
@@ -237,7 +292,7 @@ If a browser cannot encode the selected format, LocalKit marks that file as fail
 - **HDR is an indication** — it comes from header color-transfer fields where present, not from pixel analysis or display profiling.
 - **AVIF decoding** depends on the browser version.
 - **Downloads** use temporary browser blob links. Actual saving follows the browser's download settings; the automated checks verified the generated download links and filenames, not files written to disk.
-- **Tested scope** — automated browser checks covered the desktop layout at 1440 × 1000 and a 390 × 844 touch viewport in headless Chrome: themes, navigation, drawer, search, context menu, presets, metadata parsing with PNG/JPEG-EXIF/GIF/BMP fixtures, conversion, error handling, reload persistence, offline reload through the service worker, and reset. Firefox, Safari, physical Android devices, real OS-level app installation, the native install prompt, and screen-reader navigation were not tested.
+- **Tested scope** — 53 automated checks in headless Chrome covered the desktop layout at 1440 × 1000 and a 390 × 844 touch viewport: partial insertion and shared components, style and module loading, service-worker pre-cache of all 55 shell files, themes, navigation, drawer, search, context menu, presets, metadata parsing with PNG/JPEG-EXIF/GIF/BMP fixtures, conversion, error handling, reload persistence, offline reload through the service worker, and reset. Firefox, Safari, physical Android devices, real OS-level app installation, the native install prompt, and screen-reader navigation were not tested.
 - **Storage quota** — large queues or many large outputs may exceed browser storage limits; persistence is skipped if the browser refuses the write.
 
 ## Contributing

@@ -1,0 +1,72 @@
+/* LocalKit constants: limits, formats, themes, storage keys, defaults, built-in presets. */
+
+export const MAX_BYTES = 40 * 1024 * 1024;
+export const MAX_FILES = 40;
+export const HOLD_MS = 650;
+export const SVG_NS = 'http://www.w3.org/2000/svg';
+
+export const STORAGE = {
+  theme: 'localkit-theme',
+  settings: 'localkit-settings-v1',
+  presets: 'localkit-presets-v1',
+  drawer: 'localkit-queue-open-v1'
+};
+export const DB_NAME = 'localkit-db';
+export const DB_VERSION = 1;
+export const STORE = 'jobs';
+
+export const FORMAT_ORDER = ['image/webp', 'image/png', 'image/jpeg'];
+export const FORMATS = {
+  'image/webp': {
+    label: 'WebP',
+    ext: 'webp',
+    badge: 'Small & sharp',
+    help: 'Small files with good quality. Keeps transparent areas.'
+  },
+  'image/png': {
+    label: 'PNG',
+    ext: 'png',
+    badge: 'Lossless',
+    help: 'Keeps every pixel. Best for screenshots, graphics, and logo files.'
+  },
+  'image/jpeg': {
+    label: 'JPG',
+    ext: 'jpg',
+    badge: 'Most compatible',
+    help: 'Opens almost anywhere. Transparent areas become white.'
+  }
+};
+
+export const THEME_ORDER = ['dark', 'light', 'amoled'];
+export const THEME_COLORS = { dark: '#0B0B0B', light: '#D9D9D9', amoled: '#000000' };
+export const TAB_ORDER = ['convert', 'inspector', 'presets', 'settings'];
+export const VIEW_TITLES = { convert: 'Convert', inspector: 'Inspector', presets: 'Presets' };
+export const VIEWS = ['convert', 'inspector', 'presets'];
+
+export const MIME_LABELS = {
+  'image/png': 'PNG',
+  'image/jpeg': 'JPG',
+  'image/webp': 'WebP',
+  'image/gif': 'GIF',
+  'image/bmp': 'BMP',
+  'image/avif': 'AVIF'
+};
+export const EXT_LABELS = {
+  png: 'PNG', jpg: 'JPG', jpeg: 'JPG', webp: 'WebP',
+  gif: 'GIF', bmp: 'BMP', avif: 'AVIF'
+};
+export const SUPPORTED_MIME = new Set(Object.keys(MIME_LABELS));
+export const SUPPORTED_EXT = new Set(Object.keys(EXT_LABELS));
+
+export const DEFAULT_SETTINGS = {
+  persistQueue: true,
+  autoOpenQueue: true,
+  format: 'image/webp',
+  quality: 90
+};
+
+export const DEFAULT_PRESETS = [
+  { id: 'builtin-web', name: 'Web ready', format: 'image/webp', quality: 80, builtIn: true },
+  { id: 'builtin-jpg', name: 'Share-friendly JPG', format: 'image/jpeg', quality: 85, builtIn: true },
+  { id: 'builtin-png', name: 'Lossless PNG', format: 'image/png', quality: null, builtIn: true }
+];

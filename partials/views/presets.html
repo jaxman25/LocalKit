@@ -1,0 +1,33 @@
+<section class="view" data-view="presets" id="view-presets" hidden aria-labelledby="presetsTitle">
+  <header class="view-head view-head--compact">
+    <div class="view-head-copy">
+      <p class="eyebrow">Presets</p>
+      <h1 id="presetsTitle" class="view-title">Save the settings you use most.</h1>
+      <p class="lede">A preset stores an output format and quality level. Apply one here, or from the Convert screen.</p>
+    </div>
+  </header>
+
+  <section class="card preset-save-card" aria-labelledby="savePresetTitle">
+    <div class="preset-save-copy">
+      <p class="eyebrow">Current setup</p>
+      <h2 id="savePresetTitle">Save current settings as a preset</h2>
+      <p class="field-help" id="currentSetupText">WebP · Quality 90%</p>
+    </div>
+    <form class="preset-form" id="presetForm" novalidate>
+      <label class="visually-hidden" for="presetName">Preset name</label>
+      <input class="text-input" id="presetName" name="presetName" type="text" maxlength="32" placeholder="e.g. Blog images" autocomplete="off">
+      <button type="submit" class="btn btn--primary preset-save-btn">
+        <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+        Save preset
+      </button>
+    </form>
+    <p class="form-error" id="presetFormError" role="alert" hidden></p>
+  </section>
+
+  <section class="preset-section" aria-labelledby="allPresetsTitle">
+    <div class="section-head">
+      <h2 id="allPresetsTitle">All presets</h2>
+      <span class="field-help" id="presetSummary">3 built-in</span>
+    </div>
+    <div class="preset-list" id="presetList"></div>
+  </section>

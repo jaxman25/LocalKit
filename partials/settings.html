@@ -1,0 +1,86 @@
+<dialog class="settings-modal" id="settingsModal" aria-labelledby="settingsTitle">
+  <div class="modal-head">
+    <div>
+      <p class="eyebrow">Preferences</p>
+      <h2 id="settingsTitle">Settings</h2>
+    </div>
+    <button type="button" class="icon-btn" id="settingsCloseBtn" aria-label="Close settings">
+      <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+    </button>
+  </div>
+
+  <div class="modal-body">
+    <section class="settings-section settings-section--stack" aria-labelledby="appearanceLabel">
+      <div class="settings-text">
+        <h3 id="appearanceLabel">Appearance</h3>
+        <p>Dark is the default. Light uses a soft gray canvas. AMOLED uses a true black background.</p>
+      </div>
+      <div class="segmented theme-switch" id="themeGroup" role="group" aria-labelledby="appearanceLabel">
+        <span class="segmented-thumb" aria-hidden="true"></span>
+        <button type="button" data-theme="dark" class="is-active" aria-pressed="true">Dark</button>
+        <button type="button" data-theme="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme="amoled" aria-pressed="false">AMOLED</button>
+      </div>
+    </section>
+
+    <section class="settings-section">
+      <div class="settings-text">
+        <h3>Keep queue after reload</h3>
+        <p id="persistHelp">Save queue files and finished results in this browser using local storage. They come back after a reload.</p>
+      </div>
+      <button type="button" class="switch is-on" id="togglePersist" role="switch" aria-checked="true" aria-label="Keep queue after reload">
+        <span class="switch-knob" aria-hidden="true"></span>
+      </button>
+    </section>
+
+    <section class="settings-section">
+      <div class="settings-text">
+        <h3>Open queue after adding files</h3>
+        <p>Slide the queue drawer open as soon as new images are added, so you can review them right away.</p>
+      </div>
+      <button type="button" class="switch is-on" id="toggleAutoOpen" role="switch" aria-checked="true" aria-label="Open queue after adding files">
+        <span class="switch-knob" aria-hidden="true"></span>
+      </button>
+    </section>
+
+    <section class="settings-section">
+      <div class="settings-text">
+        <h3>Install LocalKit</h3>
+        <p id="installHelp">Install LocalKit as an app on Windows, macOS, Linux, or Android. It opens in its own window and works offline.</p>
+      </div>
+      <button type="button" class="btn btn--soft btn--small" id="installBtn" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg>
+        Install app
+      </button>
+    </section>
+
+    <section class="settings-section settings-section--about">
+      <span class="about-icon" aria-hidden="true">
+        <svg class="icon"><use href="#icon-shield"></use></svg>
+      </span>
+      <div class="settings-text">
+        <h3>Free for everyone</h3>
+        <p>Offline processing, themes, presets, metadata inspection, and every other feature are free. No telemetry, no daily limits, no Pro tier, and no upgrade prompts.</p>
+      </div>
+    </section>
+
+    <section class="settings-section settings-section--danger">
+      <div class="settings-text">
+        <h3>Clear local data</h3>
+        <p>Remove saved queue files, saved presets, and preferences from this browser. Files on your device are not touched.</p>
+      </div>
+      <button type="button" class="hold-btn hold-btn--modal" id="resetDataBtn">
+        <span class="hold-fill" aria-hidden="true"></span>
+        <span class="hold-label" id="resetDataLabel">Hold to reset</span>
+      </button>
+    </section>
+  </div>
+
+  <div class="modal-foot">
+    <p class="modal-privacy">
+      <svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg>
+      Everything runs on this device.
+    </p>
+    <button type="button" class="btn btn--primary btn--small" id="settingsDoneBtn">Done</button>
+  </div>
+</dialog>

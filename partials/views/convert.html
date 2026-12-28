@@ -1,0 +1,83 @@
+<section class="view" data-view="convert" id="view-convert" aria-labelledby="convertTitle">
+  <header class="view-head">
+    <div class="view-head-copy">
+      <p class="eyebrow">Private image converter</p>
+      <h1 id="convertTitle">Convert images<br><span class="h1-muted">without the upload.</span></h1>
+      <p class="lede">Switch formats, save presets, and inspect files in one local workspace. Your images stay on your device from start to finish.</p>
+    </div>
+    <div class="free-chip">
+      <span class="chip-icon" aria-hidden="true">
+        <svg class="icon"><use href="#icon-shield"></use></svg>
+      </span>
+      <span class="chip-copy">
+        <strong>Free &amp; fully offline</strong>
+        <small>No telemetry. No file limits.</small>
+      </span>
+    </div>
+  </header>
+
+  <section class="card drop-card" id="dropCard" aria-label="Add images">
+    <button type="button" class="dropzone" id="dropzone" aria-label="Add images: drop files here or press to choose files">
+      <span class="drop-icon" aria-hidden="true">
+        <svg class="icon"><use href="#icon-image"></use></svg>
+      </span>
+      <span class="drop-title" id="dropTitle">Drop images here</span>
+      <span class="drop-sub" id="dropSub">or pick them from your device. Nothing is uploaded.</span>
+      <span class="drop-browse">
+        <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+        Choose images
+      </span>
+      <span class="drop-hint">PNG · JPG · WebP · GIF · BMP · AVIF · up to 40 MB each</span>
+    </button>
+    <input class="visually-hidden" type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif,.png,.jpg,.jpeg,.webp,.gif,.bmp,.avif" multiple>
+  </section>
+
+  <section class="card options-card" id="options" aria-labelledby="optionsTitle">
+    <div class="card-head">
+      <div>
+        <p class="eyebrow">Output</p>
+        <h2 id="optionsTitle">Choose a format</h2>
+      </div>
+      <span class="badge" id="formatBadge">Small &amp; sharp</span>
+    </div>
+
+    <div class="quick-presets" aria-label="Quick presets">
+      <span class="field-label quick-presets-label">Presets</span>
+      <div class="preset-chips" id="quickPresets"></div>
+      <button type="button" class="text-btn" data-view-link="presets">Manage presets</button>
+    </div>
+
+    <div class="options-grid">
+      <div class="field">
+        <span class="field-label" id="formatLabel">Output format</span>
+        <div class="segmented format-switch" id="formatGroup" role="radiogroup" aria-labelledby="formatLabel">
+          <span class="segmented-thumb" aria-hidden="true"></span>
+          <button type="button" role="radio" aria-checked="true" data-format="image/webp" class="is-active" tabindex="0">WebP</button>
+          <button type="button" role="radio" aria-checked="false" data-format="image/png" tabindex="-1">PNG</button>
+          <button type="button" role="radio" aria-checked="false" data-format="image/jpeg" tabindex="-1">JPG</button>
+        </div>
+        <p class="field-help" id="formatHelp">Small files with good quality. Keeps transparent areas.</p>
+      </div>
+
+      <div class="field quality-field" id="qualityField">
+        <div class="quality-head">
+          <label class="field-label" for="quality">Quality</label>
+          <output class="quality-value" id="qualityValue" for="quality">90%</output>
+        </div>
+        <input type="range" id="quality" min="40" max="100" step="5" value="90">
+        <div class="range-labels" aria-hidden="true">
+          <span>Smaller file</span>
+          <span>Best quality</span>
+        </div>
+        <p class="field-help" id="qualityHelp">Lower values make smaller files. Higher values keep more detail.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="card action-bar">
+    <p class="action-note" id="actionNote" role="status" aria-live="polite">Add images to get started.</p>
+    <template data-include="partials/components/convert-button.html"></template>
+  </div>
+
+  <footer class="page-foot">LocalKit runs entirely in this browser tab. Animated GIFs convert from their first frame. Your original files are never changed.</footer>
+</section>

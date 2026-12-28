@@ -1,0 +1,25 @@
+<section class="view" data-view="inspector" id="view-inspector" hidden aria-labelledby="inspectorTitle">
+  <header class="view-head view-head--compact">
+    <div class="view-head-copy">
+      <p class="eyebrow">Metadata inspector</p>
+      <h1 id="inspectorTitle" class="view-title">Know what is inside each file.</h1>
+      <p class="lede">Read codec, resolution, HDR, bitrate, and embedded tags from the files in your queue. Details come from the file headers.</p>
+    </div>
+  </header>
+
+  <div class="inspector-layout">
+    <aside class="card inspector-files" aria-label="Files in queue">
+      <div class="panel-head">
+        <h2>Files</h2>
+        <span class="badge" id="inspectorCount">0</span>
+      </div>
+      <div class="inspector-file-list" id="inspectorFileList"></div>
+      <div class="inspector-files-empty" id="inspectorFilesEmpty" hidden>
+        <p>No files yet.</p>
+        <button type="button" class="text-btn" data-view-link="convert">Go to Convert</button>
+      </div>
+    </aside>
+
+    <section class="card inspector-detail" id="inspectorDetail" aria-live="polite"></section>
+  </div>
+</section>

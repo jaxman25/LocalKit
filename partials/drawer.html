@@ -1,0 +1,60 @@
+<div class="drawer-scrim" id="drawerScrim" aria-hidden="true"></div>
+<aside class="queue-drawer" id="queueDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true" inert>
+  <header class="drawer-head">
+    <div class="drawer-heading">
+      <p class="eyebrow">Workspace</p>
+      <h2 id="drawerTitle">Queue <span class="count-badge" id="drawerCount">0</span></h2>
+    </div>
+    <div class="drawer-tools">
+      <div class="queue-search" id="queueSearchWrap">
+        <input class="queue-search-input" id="queueSearch" type="search" placeholder="Search files" aria-label="Search queue" autocomplete="off" spellcheck="false" tabindex="-1">
+        <button type="button" class="icon-btn queue-search-btn" id="queueSearchBtn" aria-label="Search queue" aria-expanded="false" aria-controls="queueSearch">
+          <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+        </button>
+      </div>
+      <button type="button" class="icon-btn drawer-close" id="drawerCloseBtn" aria-label="Close queue">
+        <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="drawer-body" id="drawerBody">
+    <p class="drawer-search-note" id="drawerSearchNote" hidden></p>
+    <div class="queue-list" id="queueList"></div>
+
+    <div class="drawer-empty" id="drawerEmpty">
+      <span class="empty-icon" aria-hidden="true">
+        <svg class="icon"><use href="#icon-layers"></use></svg>
+      </span>
+      <p class="empty-title">Your queue is empty</p>
+      <p class="empty-copy">Add images from the Convert screen. They will wait here, even while you visit other sections.</p>
+      <button type="button" class="btn btn--soft btn--small" id="drawerAddBtn">Go to Convert</button>
+    </div>
+
+    <div class="drawer-empty" id="drawerSearchEmpty" hidden>
+      <span class="empty-icon" aria-hidden="true">
+        <svg class="icon"><use href="#icon-search"></use></svg>
+      </span>
+      <p class="empty-title">No files match</p>
+      <p class="empty-copy">Try another file name, format, or tag.</p>
+      <button type="button" class="btn btn--soft btn--small" id="drawerClearSearchBtn">Clear search</button>
+    </div>
+  </div>
+
+  <footer class="drawer-foot">
+    <div class="drawer-foot-copy">
+      <p class="drawer-note" id="drawerNote" role="status" aria-live="polite">Add images to start.</p>
+      <div class="drawer-foot-meta">
+        <p class="drawer-privacy">
+          <svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg>
+          Stays on this device.
+        </p>
+        <button type="button" class="hold-btn hold-btn--small" id="clearQueueBtn" hidden>
+          <span class="hold-fill" aria-hidden="true"></span>
+          <span class="hold-label" id="clearQueueLabel">Hold to clear</span>
+        </button>
+      </div>
+    </div>
+    <template data-include="partials/components/convert-button.html"></template>
+  </footer>
+</aside>
