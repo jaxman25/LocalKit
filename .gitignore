@@ -1,0 +1,19 @@
+# Dependencies and local test tools
+node_modules/
+.test-tools/
+.shots/
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Editors and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*

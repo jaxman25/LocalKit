@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="LocalKit is a private image converter that runs entirely in your browser. Convert PNG, JPG, WebP, GIF, BMP, and AVIF files without uploading them.">
+  <meta name="theme-color" content="#0B0B0B" id="metaThemeColor">
+  <title>LocalKit — Private image converter</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23FFFFFF'/%3E%3Crect x='7' y='7' width='8' height='8' rx='2' fill='%230B0B0B'/%3E%3Ccircle cx='21' cy='11' r='4' fill='%230B0B0B'/%3E%3Ccircle cx='11' cy='21' r='4' fill='%230B0B0B'/%3E%3Cpath d='M18 21h7M21.5 17.5v7' stroke='%230B0B0B' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem('localkit-theme');
+      if (savedTheme === 'dark' || savedTheme === 'light' || savedTheme === 'amoled') {
+        document.documentElement.dataset.theme = savedTheme;
+      }
+    } catch (error) {}
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="icon-logo" viewBox="0 0 24 24">
+      <rect x="4" y="4" width="7" height="7" rx="2" fill="currentColor" stroke="none"/>
+      <circle cx="16.5" cy="7.5" r="3.5" fill="currentColor" stroke="none"/>
+      <circle cx="7.5" cy="16.5" r="3.5" fill="currentColor" stroke="none"/>
+      <path d="M13 16.5h7M16.5 13v7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-image" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="16" rx="4"/>
+      <circle cx="8.5" cy="9.5" r="1.5" fill="currentColor" stroke="none"/>
+      <path d="m4 17 5-4.5 3.5 3 3-2.5L20 17"/>
+    </symbol>
+    <symbol id="icon-device" viewBox="0 0 24 24">
+      <rect x="7" y="2.5" width="10" height="19" rx="3"/>
+      <path d="M11 18.5h2"/>
+    </symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24">
+      <path d="M12 3 5 6v5c0 4.4 2.8 7.9 7 10 4.2-2.1 7-5.6 7-10V6l-7-3Z"/>
+      <path d="m9 12 2.2 2.2L15.2 10"/>
+    </symbol>
+    <symbol id="icon-arrow-right" viewBox="0 0 24 24">
+      <path d="M5 12h14m-5-5 5 5-5 5"/>
+    </symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24">
+      <path d="m5 12.5 4.5 4.5L19 7.5"/>
+    </symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24">
+      <path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/>
+    </symbol>
+    <symbol id="icon-x" viewBox="0 0 24 24">
+      <path d="m6 6 12 12M18 6 6 18"/>
+    </symbol>
+    <symbol id="icon-alert" viewBox="0 0 24 24">
+      <path d="M12 4 3.5 19h17L12 4Z"/>
+      <path d="M12 10v4m0 2.5v.1"/>
+    </symbol>
+    <symbol id="icon-layers" viewBox="0 0 24 24">
+      <path d="m12 4 9 5-9 5-9-5 9-5Z"/>
+      <path d="m3 13 9 5 9-5"/>
+      <path d="m3 17 9 5 9-5" opacity=".35"/>
+    </symbol>
+  </svg>
+
+  <div class="app">
+    <aside class="rail" aria-label="LocalKit">
+      <a class="brand" href="#converter" aria-label="LocalKit home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icon"><use href="#icon-logo"></use></svg>
+        </span>
+        <span class="brand-copy">
+          <strong>LocalKit</strong>
+          <small>Private file tools</small>
+        </span>
+      </a>
+
+      <nav class="rail-nav" aria-label="Sections">
+        <a class="nav-item is-active" href="#converter" data-nav="converter" aria-current="location">
+          <svg class="icon" aria-hidden="true"><use href="#icon-image"></use></svg>
+          <span>Convert</span>
+        </a>
+        <a class="nav-item" href="#queue" data-nav="queue">
+          <svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg>
+          <span>Queue</span>
+          <span class="nav-count" id="navQueueCount" aria-label="0 files in queue">0</span>
+        </a>
+      </nav>
+
+      <div class="rail-note">
+        <span class="note-icon" aria-hidden="true">
+          <svg class="icon"><use href="#icon-shield"></use></svg>
+        </span>
+        <p class="note-title">Private by design</p>
+        <p class="note-copy">Each image is converted inside this browser tab. No uploads, no accounts, no copies on a server.</p>
+      </div>
+
+      <div class="theme-block">
+        <span class="field-label" id="themeLabel">Appearance</span>
+        <div class="segmented theme-switch" id="themeGroup" role="group" aria-labelledby="themeLabel">
+          <span class="segmented-thumb" aria-hidden="true"></span>
+          <button type="button" data-theme="dark" class="is-active" aria-pressed="true">Dark</button>
+          <button type="button" data-theme="light" aria-pressed="false">Light</button>
+          <button type="button" data-theme="amoled" aria-pressed="false">AMOLED</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="page-head">
+        <div class="page-head-copy">
+          <p class="eyebrow">Private image converter</p>
+          <h1>Convert images<br><span class="h1-muted">without the upload.</span></h1>
+          <p class="lede">Switch formats and shrink files right here in your browser. Your images stay on your device from start to finish.</p>
+        </div>
+        <div class="device-chip">
+          <span class="chip-icon" aria-hidden="true">
+            <svg class="icon"><use href="#icon-device"></use></svg>
+          </span>
+          <span class="chip-copy">
+            <strong>On-device</strong>
+            <small>No uploads, ever</small>
+          </span>
+        </div>
+      </header>
+
+      <section class="card drop-card" id="converter" aria-label="Add images">
+        <button type="button" class="dropzone" id="dropzone" aria-label="Add images: drop files here or press to choose files">
+          <span class="drop-icon" aria-hidden="true">
+            <svg class="icon"><use href="#icon-image"></use></svg>
+          </span>
+          <span class="drop-title" id="dropTitle">Drop images here</span>
+          <span class="drop-sub" id="dropSub">or pick them from your device. Nothing is uploaded.</span>
+          <span class="drop-browse">
+            <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+            Choose images
+          </span>
+          <span class="drop-hint">PNG · JPG · WebP · GIF · BMP · AVIF · up to 40 MB each</span>
+        </button>
+        <input class="visually-hidden" type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif,.png,.jpg,.jpeg,.webp,.gif,.bmp,.avif" multiple>
+      </section>
+
+      <section class="card options-card" id="options" aria-labelledby="optionsTitle">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">Output</p>
+            <h2 id="optionsTitle">Choose a format</h2>
+          </div>
+          <span class="badge" id="formatBadge">Small &amp; sharp</span>
+        </div>
+
+        <div class="options-grid">
+          <div class="field">
+            <span class="field-label" id="formatLabel">Output format</span>
+            <div class="segmented format-switch" id="formatGroup" role="radiogroup" aria-labelledby="formatLabel">
+              <span class="segmented-thumb" aria-hidden="true"></span>
+              <button type="button" role="radio" aria-checked="true" data-format="image/webp" class="is-active" tabindex="0">WebP</button>
+              <button type="button" role="radio" aria-checked="false" data-format="image/png" tabindex="-1">PNG</button>
+              <button type="button" role="radio" aria-checked="false" data-format="image/jpeg" tabindex="-1">JPG</button>
+            </div>
+            <p class="field-help" id="formatHelp">Small files with good quality. Keeps transparent areas.</p>
+          </div>
+
+          <div class="field quality-field" id="qualityField">
+            <div class="quality-head">
+              <label class="field-label" for="quality">Quality</label>
+              <output class="quality-value" id="qualityValue" for="quality">90%</output>
+            </div>
+            <input type="range" id="quality" min="40" max="100" step="5" value="90">
+            <div class="range-labels" aria-hidden="true">
+              <span>Smaller file</span>
+              <span>Best quality</span>
+            </div>
+            <p class="field-help" id="qualityHelp">Lower values make smaller files. Higher values keep more detail.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="queue" id="queue" aria-labelledby="queueTitle">
+        <div class="queue-head">
+          <div>
+            <p class="eyebrow">Your files</p>
+            <h2 id="queueTitle">Queue <span class="count-badge" id="queueCount">0</span></h2>
+          </div>
+          <button type="button" class="hold-btn" id="clearBtn" hidden>
+            <span class="hold-fill" aria-hidden="true"></span>
+            <svg class="icon hold-icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+            <span class="hold-label" id="clearLabel">Hold to clear</span>
+          </button>
+        </div>
+
+        <p class="notice" id="notice" role="status" hidden></p>
+        <div class="queue-list" id="queueList"></div>
+
+        <div class="empty-state" id="emptyState">
+          <span class="empty-icon" aria-hidden="true">
+            <svg class="icon"><use href="#icon-layers"></use></svg>
+          </span>
+          <div>
+            <p class="empty-title">Nothing here yet</p>
+            <p class="empty-copy">Add a few images above. They will wait here until you press Convert.</p>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <p class="action-note" id="actionNote" role="status" aria-live="polite">Add images to get started.</p>
+          <button type="button" class="btn btn--primary btn--convert" id="convertBtn" disabled aria-busy="false">
+            <span class="btn-progress" aria-hidden="true"></span>
+            <span class="btn-label">
+              <svg class="icon btn-icon" id="convertIcon" aria-hidden="true"><use id="convertIconUse" href="#icon-arrow-right"></use></svg>
+              <span id="convertLabel">Convert images</span>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <footer class="page-foot">LocalKit runs entirely in this browser tab. Animated GIFs convert from their first frame. Closing the tab clears the queue and the converted files.</footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
