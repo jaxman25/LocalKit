@@ -103,6 +103,16 @@ What **background continuation** means here:
 
 No build step and no package install are needed. Serve the folder over HTTP(S); opening `index.html` from disk does not work because the browser fetches HTML partials and JavaScript modules at startup.
 
+### Windows: start with the batch file
+
+Double-click `start-localkit.bat` in the project folder. It starts a local server, opens your default browser, and serves LocalKit at <http://localhost:8080> by default. Keep its window open while you use LocalKit. Press `Ctrl+C` in that window, or close it, to stop the server.
+
+If LocalKit is already running on port 8080, the launcher opens that copy instead of starting a second server. If another program uses the port, it starts on the next free port (up to 10 higher) and prints the address. To choose a starting port, run the file from a terminal with a port number: `start-localkit.bat 9000`.
+
+The launcher uses Python (`py` or `python`) when it is installed. If Python is missing, it uses Node.js (`npx serve`). If neither is installed, it shows a message and waits for a key press.
+
+### Start from a terminal
+
 1. Clone the repository:
 
    ```bash
@@ -121,7 +131,7 @@ No build step and no package install are needed. Serve the folder over HTTP(S); 
 
 ## Install as an app
 
-1. Serve LocalKit over HTTPS or `localhost` and open it in a supported browser.
+1. Serve LocalKit over HTTPS or `localhost` and open it in a supported browser. On Windows, `start-localkit.bat` does this for you.
 2. Use the browser's install control (for example, the install icon in the address bar in Chrome or Edge) or **Settings → Install LocalKit** when the browser offers an install prompt.
 3. On Android Chrome, choose **Install app** or **Add to Home screen**.
 4. After installation, launch LocalKit from the app icon. The shell is cached, so the workspace opens offline.
@@ -256,6 +266,7 @@ LocalKit/
 │       ├── theme.js
 │       └── toast.js
 ├── sw.js                       # Service worker: explicit SHELL_FILES cache list
+├── start-localkit.bat          # Windows launcher: starts the local server and opens the browser
 ├── manifest.webmanifest        # Installable app metadata and icons
 ├── icons/
 │   ├── icon-192.png
@@ -294,6 +305,7 @@ If a browser cannot encode the selected format, LocalKit marks that file as fail
 - **Downloads** use temporary browser blob links. Actual saving follows the browser's download settings; the automated checks verified the generated download links and filenames, not files written to disk.
 - **Tested scope** — 53 automated checks in headless Chrome covered the desktop layout at 1440 × 1000 and a 390 × 844 touch viewport: partial insertion and shared components, style and module loading, service-worker pre-cache of all 55 shell files, themes, navigation, drawer, search, context menu, presets, metadata parsing with PNG/JPEG-EXIF/GIF/BMP fixtures, conversion, error handling, reload persistence, offline reload through the service worker, and reset. Firefox, Safari, physical Android devices, real OS-level app installation, the native install prompt, and screen-reader navigation were not tested.
 - **Storage quota** — large queues or many large outputs may exceed browser storage limits; persistence is skipped if the browser refuses the write.
+- **Windows launcher** — `start-localkit.bat` was checked on Windows with Python 3.14: it served `index.html`, a partial, and a module over HTTP with status 200, released the test port when stopped, and reused an existing LocalKit server on port 8080. The Node.js fallback, busy-port fallback, and automatic browser opening were not tested.
 
 ## Contributing
 
