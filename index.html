@@ -2,10 +2,12 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="LocalKit is a private image converter that runs entirely in your browser. Convert PNG, JPG, WebP, GIF, BMP, and AVIF files without uploading them.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="LocalKit is a private, offline image workspace. Convert images, save presets, and inspect metadata without uploading files.">
   <meta name="theme-color" content="#0B0B0B" id="metaThemeColor">
-  <title>LocalKit — Private image converter</title>
+  <title>LocalKit — Private image workspace</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23FFFFFF'/%3E%3Crect x='7' y='7' width='8' height='8' rx='2' fill='%230B0B0B'/%3E%3Ccircle cx='21' cy='11' r='4' fill='%230B0B0B'/%3E%3Ccircle cx='11' cy='21' r='4' fill='%230B0B0B'/%3E%3Cpath d='M18 21h7M21.5 17.5v7' stroke='%230B0B0B' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
   <script>
     try {
@@ -59,11 +61,42 @@
       <path d="m3 13 9 5 9-5"/>
       <path d="m3 17 9 5 9-5" opacity=".35"/>
     </symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="6.5"/>
+      <path d="m16 16 4.5 4.5"/>
+    </symbol>
+    <symbol id="icon-more" viewBox="0 0 24 24">
+      <circle cx="12" cy="5.5" r="1.6" fill="currentColor" stroke="none"/>
+      <circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>
+      <circle cx="12" cy="18.5" r="1.6" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24">
+      <path d="M4 7h7m4 0h5M4 17h3m4 0h9"/>
+      <circle cx="13" cy="7" r="2.2"/>
+      <circle cx="9" cy="17" r="2.2"/>
+    </symbol>
+    <symbol id="icon-preset" viewBox="0 0 24 24">
+      <path d="M6.5 4h11a1 1 0 0 1 1 1v15l-6.5-4.2L5.5 20V5a1 1 0 0 1 1-1Z"/>
+    </symbol>
+    <symbol id="icon-inspect" viewBox="0 0 24 24">
+      <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/>
+      <path d="M12 8.5v4m0 2.5v.1"/>
+    </symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14"/>
+    </symbol>
+    <symbol id="icon-chevron-right" viewBox="0 0 24 24">
+      <path d="m9 6 6 6-6 6"/>
+    </symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 11v5m0-8v.1"/>
+    </symbol>
   </svg>
 
-  <div class="app">
-    <aside class="rail" aria-label="LocalKit">
-      <a class="brand" href="#converter" aria-label="LocalKit home">
+  <div class="app" id="app">
+    <aside class="rail" aria-label="LocalKit navigation">
+      <a class="brand rail-brand" href="#" data-view-link="convert" aria-label="LocalKit home">
         <span class="brand-mark" aria-hidden="true">
           <svg class="icon"><use href="#icon-logo"></use></svg>
         </span>
@@ -73,148 +106,402 @@
         </span>
       </a>
 
-      <nav class="rail-nav" aria-label="Sections">
-        <a class="nav-item is-active" href="#converter" data-nav="converter" aria-current="location">
+      <nav class="tab-nav rail-nav" id="railNav" aria-label="Main sections">
+        <span class="tab-pill" aria-hidden="true"></span>
+        <button type="button" class="tab-item is-active" data-tab="convert" data-view="convert" aria-current="page">
           <svg class="icon" aria-hidden="true"><use href="#icon-image"></use></svg>
           <span>Convert</span>
-        </a>
-        <a class="nav-item" href="#queue" data-nav="queue">
-          <svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg>
-          <span>Queue</span>
-          <span class="nav-count" id="navQueueCount" aria-label="0 files in queue">0</span>
-        </a>
+        </button>
+        <button type="button" class="tab-item" data-tab="inspector" data-view="inspector">
+          <svg class="icon" aria-hidden="true"><use href="#icon-inspect"></use></svg>
+          <span>Inspector</span>
+        </button>
+        <button type="button" class="tab-item" data-tab="presets" data-view="presets">
+          <svg class="icon" aria-hidden="true"><use href="#icon-preset"></use></svg>
+          <span>Presets</span>
+        </button>
+        <button type="button" class="tab-item" data-tab="settings" data-action="settings" aria-haspopup="dialog" aria-controls="settingsModal">
+          <svg class="icon" aria-hidden="true"><use href="#icon-settings"></use></svg>
+          <span>Settings</span>
+        </button>
       </nav>
 
-      <div class="rail-note">
-        <span class="note-icon" aria-hidden="true">
-          <svg class="icon"><use href="#icon-shield"></use></svg>
+      <div class="rail-free">
+        <span class="free-pill">
+          <svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>
+          Free forever
         </span>
-        <p class="note-title">Private by design</p>
-        <p class="note-copy">Each image is converted inside this browser tab. No uploads, no accounts, no copies on a server.</p>
+        <p>Offline processing, no telemetry, no limits, and no Pro tier.</p>
       </div>
 
-      <div class="theme-block">
-        <span class="field-label" id="themeLabel">Appearance</span>
-        <div class="segmented theme-switch" id="themeGroup" role="group" aria-labelledby="themeLabel">
+      <div class="rail-foot">
+        <span>LocalKit</span>
+        <span>Shell v0.2</span>
+      </div>
+    </aside>
+
+    <div class="workspace" id="workspace">
+      <header class="topbar">
+        <a class="brand topbar-brand" href="#" data-view-link="convert" aria-label="LocalKit home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg class="icon"><use href="#icon-logo"></use></svg>
+          </span>
+          <span class="brand-copy">
+            <strong>LocalKit</strong>
+            <small>Private file tools</small>
+          </span>
+        </a>
+
+        <p class="topbar-crumb">
+          <span class="crumb-root">Workspace</span>
+          <svg class="icon" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+          <span id="topbarCrumb">Convert</span>
+        </p>
+
+        <button type="button" class="queue-trigger" id="queueTrigger" aria-haspopup="dialog" aria-controls="queueDrawer" aria-expanded="false" aria-label="Open queue">
+          <svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg>
+          <span class="queue-trigger-label">Queue</span>
+          <span class="trigger-count" id="triggerCount">0</span>
+          <span class="trigger-progress" id="triggerProgress" aria-hidden="true"><span id="triggerProgressFill"></span></span>
+        </button>
+      </header>
+
+      <main class="views">
+        <!-- ===================== Convert ===================== -->
+        <section class="view" data-view="convert" id="view-convert" aria-labelledby="convertTitle">
+          <header class="view-head">
+            <div class="view-head-copy">
+              <p class="eyebrow">Private image converter</p>
+              <h1 id="convertTitle">Convert images<br><span class="h1-muted">without the upload.</span></h1>
+              <p class="lede">Switch formats, save presets, and inspect files in one local workspace. Your images stay on your device from start to finish.</p>
+            </div>
+            <div class="free-chip">
+              <span class="chip-icon" aria-hidden="true">
+                <svg class="icon"><use href="#icon-shield"></use></svg>
+              </span>
+              <span class="chip-copy">
+                <strong>Free &amp; fully offline</strong>
+                <small>No telemetry. No file limits.</small>
+              </span>
+            </div>
+          </header>
+
+          <section class="card drop-card" id="dropCard" aria-label="Add images">
+            <button type="button" class="dropzone" id="dropzone" aria-label="Add images: drop files here or press to choose files">
+              <span class="drop-icon" aria-hidden="true">
+                <svg class="icon"><use href="#icon-image"></use></svg>
+              </span>
+              <span class="drop-title" id="dropTitle">Drop images here</span>
+              <span class="drop-sub" id="dropSub">or pick them from your device. Nothing is uploaded.</span>
+              <span class="drop-browse">
+                <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+                Choose images
+              </span>
+              <span class="drop-hint">PNG · JPG · WebP · GIF · BMP · AVIF · up to 40 MB each</span>
+            </button>
+            <input class="visually-hidden" type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif,.png,.jpg,.jpeg,.webp,.gif,.bmp,.avif" multiple>
+          </section>
+
+          <section class="card options-card" id="options" aria-labelledby="optionsTitle">
+            <div class="card-head">
+              <div>
+                <p class="eyebrow">Output</p>
+                <h2 id="optionsTitle">Choose a format</h2>
+              </div>
+              <span class="badge" id="formatBadge">Small &amp; sharp</span>
+            </div>
+
+            <div class="quick-presets" aria-label="Quick presets">
+              <span class="field-label quick-presets-label">Presets</span>
+              <div class="preset-chips" id="quickPresets"></div>
+              <button type="button" class="text-btn" data-view-link="presets">Manage presets</button>
+            </div>
+
+            <div class="options-grid">
+              <div class="field">
+                <span class="field-label" id="formatLabel">Output format</span>
+                <div class="segmented format-switch" id="formatGroup" role="radiogroup" aria-labelledby="formatLabel">
+                  <span class="segmented-thumb" aria-hidden="true"></span>
+                  <button type="button" role="radio" aria-checked="true" data-format="image/webp" class="is-active" tabindex="0">WebP</button>
+                  <button type="button" role="radio" aria-checked="false" data-format="image/png" tabindex="-1">PNG</button>
+                  <button type="button" role="radio" aria-checked="false" data-format="image/jpeg" tabindex="-1">JPG</button>
+                </div>
+                <p class="field-help" id="formatHelp">Small files with good quality. Keeps transparent areas.</p>
+              </div>
+
+              <div class="field quality-field" id="qualityField">
+                <div class="quality-head">
+                  <label class="field-label" for="quality">Quality</label>
+                  <output class="quality-value" id="qualityValue" for="quality">90%</output>
+                </div>
+                <input type="range" id="quality" min="40" max="100" step="5" value="90">
+                <div class="range-labels" aria-hidden="true">
+                  <span>Smaller file</span>
+                  <span>Best quality</span>
+                </div>
+                <p class="field-help" id="qualityHelp">Lower values make smaller files. Higher values keep more detail.</p>
+              </div>
+            </div>
+          </section>
+
+          <div class="card action-bar">
+            <p class="action-note" id="actionNote" role="status" aria-live="polite">Add images to get started.</p>
+            <button type="button" class="btn btn--primary btn--convert" data-convert disabled aria-busy="false">
+              <span class="btn-progress" aria-hidden="true"></span>
+              <span class="btn-label">
+                <svg class="icon btn-icon" aria-hidden="true"><use data-convert-icon href="#icon-arrow-right"></use></svg>
+                <span data-convert-label>Convert images</span>
+              </span>
+            </button>
+          </div>
+
+          <footer class="page-foot">LocalKit runs entirely in this browser tab. Animated GIFs convert from their first frame. Your original files are never changed.</footer>
+        </section>
+
+        <!-- ===================== Inspector ===================== -->
+        <section class="view" data-view="inspector" id="view-inspector" hidden aria-labelledby="inspectorTitle">
+          <header class="view-head view-head--compact">
+            <div class="view-head-copy">
+              <p class="eyebrow">Metadata inspector</p>
+              <h1 id="inspectorTitle" class="view-title">Know what is inside each file.</h1>
+              <p class="lede">Read codec, resolution, HDR, bitrate, and embedded tags from the files in your queue. Details come from the file headers.</p>
+            </div>
+          </header>
+
+          <div class="inspector-layout">
+            <aside class="card inspector-files" aria-label="Files in queue">
+              <div class="panel-head">
+                <h2>Files</h2>
+                <span class="badge" id="inspectorCount">0</span>
+              </div>
+              <div class="inspector-file-list" id="inspectorFileList"></div>
+              <div class="inspector-files-empty" id="inspectorFilesEmpty" hidden>
+                <p>No files yet.</p>
+                <button type="button" class="text-btn" data-view-link="convert">Go to Convert</button>
+              </div>
+            </aside>
+
+            <section class="card inspector-detail" id="inspectorDetail" aria-live="polite"></section>
+          </div>
+        </section>
+
+        <!-- ===================== Presets ===================== -->
+        <section class="view" data-view="presets" id="view-presets" hidden aria-labelledby="presetsTitle">
+          <header class="view-head view-head--compact">
+            <div class="view-head-copy">
+              <p class="eyebrow">Presets</p>
+              <h1 id="presetsTitle" class="view-title">Save the settings you use most.</h1>
+              <p class="lede">A preset stores an output format and quality level. Apply one here, or from the Convert screen.</p>
+            </div>
+          </header>
+
+          <section class="card preset-save-card" aria-labelledby="savePresetTitle">
+            <div class="preset-save-copy">
+              <p class="eyebrow">Current setup</p>
+              <h2 id="savePresetTitle">Save current settings as a preset</h2>
+              <p class="field-help" id="currentSetupText">WebP · Quality 90%</p>
+            </div>
+            <form class="preset-form" id="presetForm" novalidate>
+              <label class="visually-hidden" for="presetName">Preset name</label>
+              <input class="text-input" id="presetName" name="presetName" type="text" maxlength="32" placeholder="e.g. Blog images" autocomplete="off">
+              <button type="submit" class="btn btn--primary preset-save-btn">
+                <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+                Save preset
+              </button>
+            </form>
+            <p class="form-error" id="presetFormError" role="alert" hidden></p>
+          </section>
+
+          <section class="preset-section" aria-labelledby="allPresetsTitle">
+            <div class="section-head">
+              <h2 id="allPresetsTitle">All presets</h2>
+              <span class="field-help" id="presetSummary">3 built-in</span>
+            </div>
+            <div class="preset-list" id="presetList"></div>
+          </section>
+        </section>
+      </main>
+
+      <nav class="tab-nav bottom-nav" id="bottomNav" aria-label="Main sections">
+        <span class="tab-pill" aria-hidden="true"></span>
+        <button type="button" class="tab-item is-active" data-tab="convert" data-view="convert" aria-current="page">
+          <svg class="icon" aria-hidden="true"><use href="#icon-image"></use></svg>
+          <span>Convert</span>
+        </button>
+        <button type="button" class="tab-item" data-tab="inspector" data-view="inspector">
+          <svg class="icon" aria-hidden="true"><use href="#icon-inspect"></use></svg>
+          <span>Inspector</span>
+        </button>
+        <button type="button" class="tab-item" data-tab="presets" data-view="presets">
+          <svg class="icon" aria-hidden="true"><use href="#icon-preset"></use></svg>
+          <span>Presets</span>
+        </button>
+        <button type="button" class="tab-item" data-tab="settings" data-action="settings" aria-haspopup="dialog" aria-controls="settingsModal">
+          <svg class="icon" aria-hidden="true"><use href="#icon-settings"></use></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ===================== Queue drawer ===================== -->
+  <div class="drawer-scrim" id="drawerScrim" aria-hidden="true"></div>
+  <aside class="queue-drawer" id="queueDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true" inert>
+    <header class="drawer-head">
+      <div class="drawer-heading">
+        <p class="eyebrow">Workspace</p>
+        <h2 id="drawerTitle">Queue <span class="count-badge" id="drawerCount">0</span></h2>
+      </div>
+      <div class="drawer-tools">
+        <div class="queue-search" id="queueSearchWrap">
+          <input class="queue-search-input" id="queueSearch" type="search" placeholder="Search files" aria-label="Search queue" autocomplete="off" spellcheck="false" tabindex="-1">
+          <button type="button" class="icon-btn queue-search-btn" id="queueSearchBtn" aria-label="Search queue" aria-expanded="false" aria-controls="queueSearch">
+            <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+          </button>
+        </div>
+        <button type="button" class="icon-btn drawer-close" id="drawerCloseBtn" aria-label="Close queue">
+          <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="drawer-body" id="drawerBody">
+      <p class="drawer-search-note" id="drawerSearchNote" hidden></p>
+      <div class="queue-list" id="queueList"></div>
+
+      <div class="drawer-empty" id="drawerEmpty">
+        <span class="empty-icon" aria-hidden="true">
+          <svg class="icon"><use href="#icon-layers"></use></svg>
+        </span>
+        <p class="empty-title">Your queue is empty</p>
+        <p class="empty-copy">Add images from the Convert screen. They will wait here, even while you visit other sections.</p>
+        <button type="button" class="btn btn--soft btn--small" id="drawerAddBtn">Go to Convert</button>
+      </div>
+
+      <div class="drawer-empty" id="drawerSearchEmpty" hidden>
+        <span class="empty-icon" aria-hidden="true">
+          <svg class="icon"><use href="#icon-search"></use></svg>
+        </span>
+        <p class="empty-title">No files match</p>
+        <p class="empty-copy">Try another file name, format, or tag.</p>
+        <button type="button" class="btn btn--soft btn--small" id="drawerClearSearchBtn">Clear search</button>
+      </div>
+    </div>
+
+    <footer class="drawer-foot">
+      <div class="drawer-foot-copy">
+        <p class="drawer-note" id="drawerNote" role="status" aria-live="polite">Add images to start.</p>
+        <div class="drawer-foot-meta">
+          <p class="drawer-privacy">
+            <svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg>
+            Stays on this device.
+          </p>
+          <button type="button" class="hold-btn hold-btn--small" id="clearQueueBtn" hidden>
+            <span class="hold-fill" aria-hidden="true"></span>
+            <span class="hold-label" id="clearQueueLabel">Hold to clear</span>
+          </button>
+        </div>
+      </div>
+      <button type="button" class="btn btn--primary btn--convert" data-convert disabled aria-busy="false">
+        <span class="btn-progress" aria-hidden="true"></span>
+        <span class="btn-label">
+          <svg class="icon btn-icon" aria-hidden="true"><use data-convert-icon href="#icon-arrow-right"></use></svg>
+          <span data-convert-label>Convert images</span>
+        </span>
+      </button>
+    </footer>
+  </aside>
+
+  <!-- ===================== Context menu ===================== -->
+  <div class="context-menu" id="contextMenu" role="menu" aria-hidden="true"></div>
+
+  <!-- ===================== Settings modal ===================== -->
+  <dialog class="settings-modal" id="settingsModal" aria-labelledby="settingsTitle">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">Preferences</p>
+        <h2 id="settingsTitle">Settings</h2>
+      </div>
+      <button type="button" class="icon-btn" id="settingsCloseBtn" aria-label="Close settings">
+        <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <section class="settings-section settings-section--stack" aria-labelledby="appearanceLabel">
+        <div class="settings-text">
+          <h3 id="appearanceLabel">Appearance</h3>
+          <p>Dark is the default. Light uses a soft gray canvas. AMOLED uses a true black background.</p>
+        </div>
+        <div class="segmented theme-switch" id="themeGroup" role="group" aria-labelledby="appearanceLabel">
           <span class="segmented-thumb" aria-hidden="true"></span>
           <button type="button" data-theme="dark" class="is-active" aria-pressed="true">Dark</button>
           <button type="button" data-theme="light" aria-pressed="false">Light</button>
           <button type="button" data-theme="amoled" aria-pressed="false">AMOLED</button>
         </div>
-      </div>
-    </aside>
+      </section>
 
-    <main class="content">
-      <header class="page-head">
-        <div class="page-head-copy">
-          <p class="eyebrow">Private image converter</p>
-          <h1>Convert images<br><span class="h1-muted">without the upload.</span></h1>
-          <p class="lede">Switch formats and shrink files right here in your browser. Your images stay on your device from start to finish.</p>
+      <section class="settings-section">
+        <div class="settings-text">
+          <h3>Keep queue after reload</h3>
+          <p id="persistHelp">Save queue files and finished results in this browser using local storage. They come back after a reload.</p>
         </div>
-        <div class="device-chip">
-          <span class="chip-icon" aria-hidden="true">
-            <svg class="icon"><use href="#icon-device"></use></svg>
-          </span>
-          <span class="chip-copy">
-            <strong>On-device</strong>
-            <small>No uploads, ever</small>
-          </span>
-        </div>
-      </header>
-
-      <section class="card drop-card" id="converter" aria-label="Add images">
-        <button type="button" class="dropzone" id="dropzone" aria-label="Add images: drop files here or press to choose files">
-          <span class="drop-icon" aria-hidden="true">
-            <svg class="icon"><use href="#icon-image"></use></svg>
-          </span>
-          <span class="drop-title" id="dropTitle">Drop images here</span>
-          <span class="drop-sub" id="dropSub">or pick them from your device. Nothing is uploaded.</span>
-          <span class="drop-browse">
-            <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
-            Choose images
-          </span>
-          <span class="drop-hint">PNG · JPG · WebP · GIF · BMP · AVIF · up to 40 MB each</span>
+        <button type="button" class="switch is-on" id="togglePersist" role="switch" aria-checked="true" aria-label="Keep queue after reload">
+          <span class="switch-knob" aria-hidden="true"></span>
         </button>
-        <input class="visually-hidden" type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif,.png,.jpg,.jpeg,.webp,.gif,.bmp,.avif" multiple>
       </section>
 
-      <section class="card options-card" id="options" aria-labelledby="optionsTitle">
-        <div class="card-head">
-          <div>
-            <p class="eyebrow">Output</p>
-            <h2 id="optionsTitle">Choose a format</h2>
-          </div>
-          <span class="badge" id="formatBadge">Small &amp; sharp</span>
+      <section class="settings-section">
+        <div class="settings-text">
+          <h3>Open queue after adding files</h3>
+          <p>Slide the queue drawer open as soon as new images are added, so you can review them right away.</p>
         </div>
+        <button type="button" class="switch is-on" id="toggleAutoOpen" role="switch" aria-checked="true" aria-label="Open queue after adding files">
+          <span class="switch-knob" aria-hidden="true"></span>
+        </button>
+      </section>
 
-        <div class="options-grid">
-          <div class="field">
-            <span class="field-label" id="formatLabel">Output format</span>
-            <div class="segmented format-switch" id="formatGroup" role="radiogroup" aria-labelledby="formatLabel">
-              <span class="segmented-thumb" aria-hidden="true"></span>
-              <button type="button" role="radio" aria-checked="true" data-format="image/webp" class="is-active" tabindex="0">WebP</button>
-              <button type="button" role="radio" aria-checked="false" data-format="image/png" tabindex="-1">PNG</button>
-              <button type="button" role="radio" aria-checked="false" data-format="image/jpeg" tabindex="-1">JPG</button>
-            </div>
-            <p class="field-help" id="formatHelp">Small files with good quality. Keeps transparent areas.</p>
-          </div>
+      <section class="settings-section">
+        <div class="settings-text">
+          <h3>Install LocalKit</h3>
+          <p id="installHelp">Install LocalKit as an app on Windows, macOS, Linux, or Android. It opens in its own window and works offline.</p>
+        </div>
+        <button type="button" class="btn btn--soft btn--small" id="installBtn" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg>
+          Install app
+        </button>
+      </section>
 
-          <div class="field quality-field" id="qualityField">
-            <div class="quality-head">
-              <label class="field-label" for="quality">Quality</label>
-              <output class="quality-value" id="qualityValue" for="quality">90%</output>
-            </div>
-            <input type="range" id="quality" min="40" max="100" step="5" value="90">
-            <div class="range-labels" aria-hidden="true">
-              <span>Smaller file</span>
-              <span>Best quality</span>
-            </div>
-            <p class="field-help" id="qualityHelp">Lower values make smaller files. Higher values keep more detail.</p>
-          </div>
+      <section class="settings-section settings-section--about">
+        <span class="about-icon" aria-hidden="true">
+          <svg class="icon"><use href="#icon-shield"></use></svg>
+        </span>
+        <div class="settings-text">
+          <h3>Free for everyone</h3>
+          <p>Offline processing, themes, presets, metadata inspection, and every other feature are free. No telemetry, no daily limits, no Pro tier, and no upgrade prompts.</p>
         </div>
       </section>
 
-      <section class="queue" id="queue" aria-labelledby="queueTitle">
-        <div class="queue-head">
-          <div>
-            <p class="eyebrow">Your files</p>
-            <h2 id="queueTitle">Queue <span class="count-badge" id="queueCount">0</span></h2>
-          </div>
-          <button type="button" class="hold-btn" id="clearBtn" hidden>
-            <span class="hold-fill" aria-hidden="true"></span>
-            <svg class="icon hold-icon" aria-hidden="true"><use href="#icon-x"></use></svg>
-            <span class="hold-label" id="clearLabel">Hold to clear</span>
-          </button>
+      <section class="settings-section settings-section--danger">
+        <div class="settings-text">
+          <h3>Clear local data</h3>
+          <p>Remove saved queue files, saved presets, and preferences from this browser. Files on your device are not touched.</p>
         </div>
-
-        <p class="notice" id="notice" role="status" hidden></p>
-        <div class="queue-list" id="queueList"></div>
-
-        <div class="empty-state" id="emptyState">
-          <span class="empty-icon" aria-hidden="true">
-            <svg class="icon"><use href="#icon-layers"></use></svg>
-          </span>
-          <div>
-            <p class="empty-title">Nothing here yet</p>
-            <p class="empty-copy">Add a few images above. They will wait here until you press Convert.</p>
-          </div>
-        </div>
-
-        <div class="action-bar">
-          <p class="action-note" id="actionNote" role="status" aria-live="polite">Add images to get started.</p>
-          <button type="button" class="btn btn--primary btn--convert" id="convertBtn" disabled aria-busy="false">
-            <span class="btn-progress" aria-hidden="true"></span>
-            <span class="btn-label">
-              <svg class="icon btn-icon" id="convertIcon" aria-hidden="true"><use id="convertIconUse" href="#icon-arrow-right"></use></svg>
-              <span id="convertLabel">Convert images</span>
-            </span>
-          </button>
-        </div>
+        <button type="button" class="hold-btn hold-btn--modal" id="resetDataBtn">
+          <span class="hold-fill" aria-hidden="true"></span>
+          <span class="hold-label" id="resetDataLabel">Hold to reset</span>
+        </button>
       </section>
+    </div>
 
-      <footer class="page-foot">LocalKit runs entirely in this browser tab. Animated GIFs convert from their first frame. Closing the tab clears the queue and the converted files.</footer>
-    </main>
-  </div>
+    <div class="modal-foot">
+      <p class="modal-privacy">
+        <svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg>
+        Everything runs on this device.
+      </p>
+      <button type="button" class="btn btn--primary btn--small" id="settingsDoneBtn">Done</button>
+    </div>
+  </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="app.js"></script>
