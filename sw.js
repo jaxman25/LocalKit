@@ -1,6 +1,6 @@
 /* LocalKit service worker — caches the app shell for offline use. */
 
-const CACHE_NAME = 'localkit-shell-v0.6.0';
+const CACHE_NAME = 'localkit-shell-v0.6.1';
 const SHELL_FILES = [
   './index.html',
   './manifest.webmanifest',

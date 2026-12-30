@@ -64,7 +64,8 @@ async function initPersistence() {
 
   if (state.dbAvailable && state.settings.persistQueue) {
     state.restoring = true;
-    updateQueueViews();
+    /* Show the queue skeleton on Home and in the drawer while saved jobs load. */
+    renderAll();
     if (savedOpen) openDrawer({ focus: false, save: false });
     await restoreQueueFromDatabase();
     state.restoring = false;
@@ -203,7 +204,7 @@ function bindEvents() {
   dom.drawerClearSearchBtn.addEventListener('click', clearSearchKeepingFocus);
 
   /* Queue cards and context menu */
-  dom.queueList.addEventListener('click', (event) => {
+  const onCardMenuClick = (event) => {
     const button = event.target.closest('button[data-menu]');
     if (!button) return;
     event.preventDefault();
@@ -211,7 +212,9 @@ function bindEvents() {
     const id = Number(button.dataset.menu);
     if (state.contextJobId === id) closeContextMenu(true);
     else openContextMenu(id, button);
-  });
+  };
+  dom.queueList.addEventListener('click', onCardMenuClick);
+  if (dom.homeImageMount) dom.homeImageMount.addEventListener('click', onCardMenuClick);
 
   dom.contextMenu.addEventListener('click', (event) => {
     const item = event.target.closest('.context-item');

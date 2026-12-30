@@ -148,11 +148,19 @@
   line-height: 1.5;
 }
 
-.home-queue-mount {
+.home-queue-mount,
+.home-images-mount {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.home-view--queued {
   padding-bottom: 84px;
+}
+
+.home-images-mount .q-card {
+  background: var(--bg);
 }
 
 .open-tools-pill {

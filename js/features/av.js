@@ -139,6 +139,7 @@ function cacheUi() {
     queueCard: el('avQueueCard'),
     avQueueMount: el('avQueueMount'),
     homeQueueMount: el('homeQueueMount'),
+    homeView: el('view-home'),
     homeEmpty: el('homeEmpty'),
     formatGroup: el('avGroupFormat'),
     sumFormat: el('avSumFormat'),
@@ -607,10 +608,13 @@ function renderQueue() {
 /* The queue card is shared by Home and the AV workspace. */
 function syncQueuePlacement() {
   if (!ui || !ui.queueCard) return;
-  const total = av.jobs.filter((job) => !job.hidden).length + av.pendingCues.length;
+  const avTotal = av.jobs.filter((job) => !job.hidden).length + av.pendingCues.length;
+  /* Unified queue: audio/video jobs plus image jobs. */
+  const total = avTotal + state.order.length + (state.restoring ? 1 : 0);
   const home = state.view === 'home';
+  if (ui.homeView) ui.homeView.classList.toggle('home-view--queued', total > 0);
   if (home) {
-    if (total > 0) {
+    if (avTotal > 0) {
       if (ui.homeQueueMount && ui.queueCard.parentElement !== ui.homeQueueMount) ui.homeQueueMount.append(ui.queueCard);
       ui.queueCard.hidden = false;
     } else {

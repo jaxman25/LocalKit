@@ -56,6 +56,8 @@ export const dom = {
   clearQueueLabel: $('clearQueueLabel'),
 
   homeEmpty: $('homeEmpty'),
+  homeView: $('view-home'),
+  homeImageMount: $('homeImageMount'),
   homeQueueMount: $('homeQueueMount'),
   openToolsPill: $('openToolsPill'),
 

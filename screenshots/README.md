@@ -54,6 +54,8 @@ Screenshots of the current LocalKit build, captured in headless Chrome from the 
 | --- | --- | --- |
 | `05-home-queued-desktop.png` | 1440×900 | Three queued audio files in the shared Home queue card, badge **3 queued**, Queue counter 3. |
 | `05-home-queued-mobile.png` | 390×844 | Two queued audio files on mobile Home. |
+| `05-home-image-queued-desktop.png` | 1440×900 | Image jobs only: the **Nothing queued** empty state is hidden; an **Images** card shows the two queued image jobs with **Open Convert Image**, and the top-bar Queue counter reads 2. |
+| `05-home-image-queued-mobile.png` | 390×844 | Same image-only queue on mobile Home, Queue counter 1. |
 
 ### 06 — Audio/Video workspace: collapsed groups
 
@@ -134,7 +136,8 @@ Screenshots of the current LocalKit build, captured in headless Chrome from the 
   - Image + AV items (mixed): note “Files will appear here, even while you visit other sections.”, action **Go to active tool**.
   - Image items with Image active: **Convert 2 images** runs the real conversion; then **All 2 converted** is disabled with a check icon and the footer note updates.
   - Empty badge is `#1A1A1A`; disabled footer pill is flat `#333333` with `#D9D9D9` text; no horizontal overflow inside the sheet.
-- **Dimensions and palette:** all 46 PNGs checked. 40 are exactly 1440×900 or 390×844. 6 are labeled full-page extras. Every pixel in every PNG has R = G = B (0 colored pixels).
+- **Unified queue state:** the top-bar counter, Home, the Queue drawer, and Library read the same queue. Image-only, AV-only, mixed, and zero queues were checked: Home hides **Nothing queued** whenever any job exists, shows the right card per job type, and brings the empty state back only at 0. After a hard refresh the restored queue matches the counter and Home, and Library lists the same converted files.
+- **Dimensions and palette:** all 48 PNGs checked. 42 are exactly 1440×900 or 390×844. 6 are labeled full-page extras. Every pixel in every PNG has R = G = B (0 colored pixels).
 
 ## Capture notes
 

@@ -37,6 +37,9 @@ async function restoreQueueFromDatabase() {
   if (!state.selectedJobId && state.order.length) state.selectedJobId = state.order[0];
 
   restored.forEach((job) => startInspection(job));
+
+  /* Keep jobs added before the database finished opening on disk too. */
+  if (state.order.length) replaceAllPersisted();
 }
 
 function releaseJob(job) {

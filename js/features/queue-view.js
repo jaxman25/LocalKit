@@ -183,6 +183,74 @@ function jobMatchesQuery(job, query) {
   return parts.join(' ').toLowerCase().includes(query);
 }
 
+/* Home shows image jobs from the same queue as the drawer and the top-bar counter. */
+function renderHomeImageQueue(jobs) {
+  const mount = dom.homeImageMount;
+  if (!mount) return;
+
+  if (!jobs.length && !state.restoring) {
+    mount.hidden = true;
+    mount.replaceChildren();
+    return;
+  }
+
+  const card = document.createElement('section');
+  card.className = 'card av-queue-card home-images-card';
+  card.setAttribute('aria-labelledby', 'homeImagesTitle');
+
+  const head = document.createElement('div');
+  head.className = 'card-head';
+  const copy = document.createElement('div');
+  const eyebrow = document.createElement('p');
+  eyebrow.className = 'eyebrow';
+  eyebrow.textContent = 'Queue';
+  const title = document.createElement('h2');
+  title.id = 'homeImagesTitle';
+  title.textContent = 'Images';
+  copy.append(eyebrow, title);
+  const badge = document.createElement('span');
+  badge.className = 'badge';
+  head.append(copy, badge);
+
+  const helper = document.createElement('p');
+  helper.className = 'av-helper';
+  helper.textContent = 'Images convert on the Convert Image screen. They wait here until you close this tab.';
+
+  const list = document.createElement('div');
+  list.className = 'av-queue home-image-list';
+  list.setAttribute('role', 'list');
+
+  if (!jobs.length) {
+    badge.textContent = 'Loading';
+    list.append(buildSkeletonCard(), buildSkeletonCard());
+  } else {
+    const active = jobs.filter((job) => job.status === 'converting').length;
+    const queued = jobs.filter((job) => job.status === 'queued').length;
+    const done = jobs.filter((job) => job.status === 'done').length;
+    const stopped = jobs.filter((job) => job.status === 'error').length;
+    const parts = [];
+    if (active) parts.push(`${active} active`);
+    if (queued) parts.push(`${queued} queued`);
+    if (done) parts.push(`${done} done`);
+    if (stopped) parts.push(`${stopped} stopped`);
+    badge.textContent = parts.join(' · ') || `${jobs.length} items`;
+    jobs.forEach((job) => list.append(buildQueueCard(job)));
+  }
+
+  const foot = document.createElement('div');
+  foot.className = 'av-queue-foot';
+  const open = document.createElement('button');
+  open.type = 'button';
+  open.className = 'text-btn';
+  open.dataset.viewLink = 'convert';
+  open.textContent = 'Open Convert Image';
+  foot.append(open);
+
+  card.append(head, helper, list, foot);
+  mount.replaceChildren(card);
+  mount.hidden = false;
+}
+
 function updateQueueViews() {
   const jobs = state.order.map((id) => state.jobs.get(id)).filter(Boolean);
   const count = jobs.length;
@@ -198,6 +266,7 @@ function updateQueueViews() {
   }
   dom.queueList.replaceChildren(fragment);
   applySearchFilter();
+  renderHomeImageQueue(jobs);
 
   dom.clearQueueBtn.hidden = count === 0;
   dom.clearQueueBtn.disabled = state.converting;
