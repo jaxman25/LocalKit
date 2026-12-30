@@ -24,9 +24,9 @@ Screenshots of the current LocalKit build, captured in headless Chrome from the 
 | `02-tools-top-desktop.png` | 1440×900 | **Your tools** with the top-left back icon. Quick actions: **Convert Audio** hero, **Video to Audio**, **Convert Image**. Then **Convert**: Video to Video, Video to GIF, PDF Toolkit, Document Converter, Office ↔ PDF. |
 | `02-tools-bottom-desktop.png` | 1440×900 | End of the grid: **Enhance**, **EXIF & Metadata** (Edit Metadata first, Media info wide), and **Files & Utilities** (Batch Rename, Duplicate Finder, Checksum (SHA-256), Archive (Zip / 7z), OCR). All placeholders carry a **Soon** pill. |
 | `02-tools-full-desktop.png` | 1440×2158 (full-page extra) | Complete desktop grid: 24 cards, 9 with Soon pills. |
-| `02-tools-top-mobile.png` | 390×844 | Mobile top: hero card, Video to Audio, Convert Image. Tab bar hidden; floating **‹ Tools** pill. |
+| `02-tools-top-mobile.png` | 390×844 | Mobile top: hero card, Video to Audio, Convert Image. Tab bar hidden; flat secondary **‹ Tools** pill (`#1A1A1A`, 1px `#333333` border, no shadow). |
 | `02-tools-middle-mobile.png` | 390×844 | Scrolled: Convert and Enhance cards. |
-| `02-tools-bottom-mobile.png` | 390×844 | Scrolled to the end. The floating **‹ Tools** pill sits on its soft backdrop, clear of the last OCR card. |
+| `02-tools-bottom-mobile.png` | 390×844 | Scrolled to the end. The flat secondary **‹ Tools** pill sits on its soft backdrop, clear of the last OCR card. |
 | `02-tools-full-mobile.png` | 390×2130 (full-page extra) | Complete mobile grid. |
 
 ### 03 — Library empty
@@ -54,8 +54,8 @@ Screenshots of the current LocalKit build, captured in headless Chrome from the 
 | --- | --- | --- |
 | `05-home-queued-desktop.png` | 1440×900 | Three queued audio files in the shared Home queue card, badge **3 queued**, Queue counter 3. |
 | `05-home-queued-mobile.png` | 390×844 | Two queued audio files on mobile Home. |
-| `05-home-image-queued-desktop.png` | 1440×900 | Image jobs only: the **Nothing queued** empty state is hidden; an **Images** card shows the two queued image jobs with **Open Convert Image**, and the top-bar Queue counter reads 2. |
-| `05-home-image-queued-mobile.png` | 390×844 | Same image-only queue on mobile Home, Queue counter 1. |
+| `05-home-image-queued-desktop.png` | 1440×900 | One image job after a hard refresh: the **Nothing queued** empty state is fully hidden; the **Images** card sits at the top of Home under the top bar with the queued image job and **Open Convert Image**, and the top-bar Queue counter reads 1. |
+| `05-home-image-queued-mobile.png` | 390×844 | Same image-only queue on mobile Home: the card is anchored at the top, the floating **+ Open tools** pill stays clear of it, and the Queue counter reads 1. |
 
 ### 06 — Audio/Video workspace: collapsed groups
 

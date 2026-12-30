@@ -613,6 +613,7 @@ function syncQueuePlacement() {
   const total = avTotal + state.order.length + (state.restoring ? 1 : 0);
   const home = state.view === 'home';
   if (ui.homeView) ui.homeView.classList.toggle('home-view--queued', total > 0);
+  if (ui.homeEmpty) ui.homeEmpty.hidden = total !== 0;
   if (home) {
     if (avTotal > 0) {
       if (ui.homeQueueMount && ui.queueCard.parentElement !== ui.homeQueueMount) ui.homeQueueMount.append(ui.queueCard);
@@ -621,7 +622,6 @@ function syncQueuePlacement() {
       if (ui.avQueueMount && ui.queueCard.parentElement !== ui.avQueueMount) ui.avQueueMount.append(ui.queueCard);
       ui.queueCard.hidden = true;
     }
-    if (ui.homeEmpty) ui.homeEmpty.hidden = total !== 0;
   } else {
     if (ui.avQueueMount && ui.queueCard.parentElement !== ui.avQueueMount) ui.avQueueMount.append(ui.queueCard);
     ui.queueCard.hidden = false;
