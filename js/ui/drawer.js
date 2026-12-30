@@ -4,7 +4,7 @@ import { STORAGE } from '../config.js';
 import { state } from '../state.js';
 import { dom } from '../dom.js';
 import { writeJSON } from '../storage.js';
-import { applySearchFilter } from '../features/queue-view.js';
+import { applySearchFilter, refreshQueueCounts } from '../features/queue-view.js';
 import { closeContextMenu } from './context-menu.js';
 
 function openDrawer({ focus = true, save = true } = {}) {
@@ -13,6 +13,8 @@ function openDrawer({ focus = true, save = true } = {}) {
     return;
   }
   collapseSearch({ clear: true });
+  /* Copy and footer actions follow the active tool and the real queue contents. */
+  refreshQueueCounts();
   state.drawerOpen = true;
   dom.queueDrawer.classList.add('is-open');
   dom.queueDrawer.inert = false;

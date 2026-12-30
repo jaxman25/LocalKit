@@ -46,6 +46,7 @@ function loadInitialState() {
   if (rawSettings && typeof rawSettings === 'object') {
     if (typeof rawSettings.persistQueue === 'boolean') settings.persistQueue = rawSettings.persistQueue;
     if (typeof rawSettings.autoOpenQueue === 'boolean') settings.autoOpenQueue = rawSettings.autoOpenQueue;
+    if (typeof rawSettings.saveLogs === 'boolean') settings.saveLogs = rawSettings.saveLogs;
     if (FORMATS[rawSettings.format]) settings.format = rawSettings.format;
     if (Number.isFinite(rawSettings.quality)) {
       settings.quality = Math.min(100, Math.max(40, Math.round(rawSettings.quality)));
@@ -92,6 +93,7 @@ function saveSettings() {
   writeJSON(STORAGE.settings, {
     persistQueue: state.settings.persistQueue,
     autoOpenQueue: state.settings.autoOpenQueue,
+    saveLogs: state.settings.saveLogs,
     format: state.format,
     quality: state.quality
   });

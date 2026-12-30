@@ -6,17 +6,39 @@ import { dom } from './dom.js';
 import { loadInitialState, openDatabase, readJSON } from './storage.js';
 import { setTheme } from './ui/theme.js';
 import { setActiveTab, switchView, focusVisibleTab } from './ui/navigation.js';
-import { openSettings, closeSettings, updateSettingsUI, toggleSetting, resetAllData } from './features/settings.js';
+import { initialView, initialPlaceholder } from './ui/prepaint.js';
+import { updateSettingsUI, toggleSetting, resetAllData, bindSettingsView } from './features/settings.js';
 import { bindHold } from './ui/hold.js';
 import { showToast } from './ui/toast.js';
 import { openDrawer, closeDrawer, expandSearch, collapseSearch, clearSearchKeepingFocus } from './ui/drawer.js';
 import { openContextMenu, closeContextMenu } from './ui/context-menu.js';
-import { updateQueueViews, applySearchFilter } from './features/queue-view.js';
+import { updateQueueViews, applySearchFilter, getDrawerAction } from './features/queue-view.js';
 import { addFiles, removeJob, clearQueue, convertAll, restoreQueueFromDatabase } from './features/queue.js';
 import { selectJob, renderInspector } from './features/inspector.js';
 import { syncControls, renderQuickPresets, setFormat, setQuality } from './features/converter.js';
+import { initAv, renderAv } from './features/av.js';
 import { setPresetError, renderPresets, applyPreset, saveCurrentPreset } from './features/presets.js';
+import { openTool } from './features/tools.js';
+import { renderLibrary } from './features/library.js';
+import { loadLogs, logEvent } from './features/logs.js';
 import { registerServiceWorker, promptInstall } from './pwa.js';
+
+function goToActiveTool() {
+  const target = state.activeToolId || 'convert-audio';
+  closeDrawer({ restoreFocus: false });
+  openTool(target);
+  if (target === 'convert-image') dom.dropzone.focus({ preventScroll: true });
+}
+
+function runDrawerAction() {
+  const action = getDrawerAction();
+  if (!action || action.kind === 'none') return;
+  if (action.kind === 'convert') {
+    convertAll();
+    return;
+  }
+  goToActiveTool();
+}
 
 export function renderAll() {
   updateQueueViews();
@@ -24,6 +46,8 @@ export function renderAll() {
   renderQuickPresets();
   renderPresets();
   renderInspector();
+  renderAv();
+  renderLibrary();
   updateSettingsUI();
 }
 
@@ -122,28 +146,35 @@ function bindEvents() {
   });
 
   dom.tabItems.forEach((item) => {
-    item.addEventListener('click', () => {
-      if (item.dataset.action === 'settings') openSettings();
-      else switchView(item.dataset.view);
-    });
+    item.addEventListener('click', () => switchView(item.dataset.view));
   });
 
-  dom.viewLinks.forEach((link) => {
-    link.addEventListener('click', (event) => {
+  /* View links and tool cards work everywhere, including content rendered later. */
+  document.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+
+    const toolButton = target.closest('[data-tool]');
+    if (toolButton) {
       event.preventDefault();
+      openTool(toolButton.dataset.tool);
+      return;
+    }
+
+    const link = target.closest('[data-view-link]');
+    if (link) {
+      event.preventDefault();
+      if (state.drawerOpen) closeDrawer({ restoreFocus: false });
       switchView(link.dataset.viewLink);
-    });
+    }
   });
 
   /* Drawer open and close */
   dom.queueTrigger.addEventListener('click', () => openDrawer());
   dom.drawerCloseBtn.addEventListener('click', () => closeDrawer());
   dom.drawerScrim.addEventListener('click', () => closeDrawer());
-  dom.drawerAddBtn.addEventListener('click', () => {
-    closeDrawer({ restoreFocus: false });
-    switchView('convert');
-    dom.dropzone.focus({ preventScroll: true });
-  });
+  dom.drawerAddBtn.addEventListener('click', goToActiveTool);
+  dom.drawerActionBtn.addEventListener('click', runDrawerAction);
 
   /* Search Expand */
   dom.queueSearchBtn.addEventListener('pointerdown', (event) => {
@@ -250,7 +281,6 @@ function bindEvents() {
 
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || event.defaultPrevented) return;
-    if (dom.settingsModal.open) return;
     if (state.drawerOpen) {
       event.preventDefault();
       closeDrawer();
@@ -274,22 +304,14 @@ function bindEvents() {
     if (button) applyPreset(button.dataset.applyPreset, { goToConvert: true });
   });
 
-  /* Settings modal */
+  /* Settings view */
   dom.themeButtons.forEach((button) => {
     button.addEventListener('click', () => setTheme(button.dataset.theme));
   });
   dom.togglePersist.addEventListener('click', () => toggleSetting('persistQueue'));
   dom.toggleAutoOpen.addEventListener('click', () => toggleSetting('autoOpenQueue'));
   dom.installBtn.addEventListener('click', promptInstall);
-  dom.settingsCloseBtn.addEventListener('click', closeSettings);
-  dom.settingsDoneBtn.addEventListener('click', closeSettings);
-  dom.settingsModal.addEventListener('click', (event) => {
-    if (event.target === dom.settingsModal) closeSettings();
-  });
-  dom.settingsModal.addEventListener('close', () => {
-    setActiveTab(state.view);
-    focusVisibleTab(state.view);
-  });
+  bindSettingsView();
 
   /* Install prompts */
   window.addEventListener('beforeinstallprompt', (event) => {
@@ -301,7 +323,7 @@ function bindEvents() {
     state.installed = true;
     state.installPrompt = null;
     updateSettingsUI();
-    if (!dom.settingsModal.open) showToast('LocalKit is installed.');
+    showToast('LocalKit is installed.');
   });
   if (window.matchMedia) {
     const standaloneQuery = window.matchMedia('(display-mode: standalone)');
@@ -313,16 +335,21 @@ function bindEvents() {
 
 function init() {
   loadInitialState();
+  loadLogs();
+  logEvent('LocalKit started.');
   setTheme(state.theme, false);
   dom.queueDrawer.inert = true;
-  setActiveTab('convert');
 
   bindEvents();
   bindHold(dom.clearQueueBtn, dom.clearQueueLabel, 'Hold to clear', clearQueue);
   bindHold(dom.resetDataBtn, dom.resetDataLabel, 'Hold to reset', resetAllData);
 
   setPresetError('');
+  initAv();
   renderAll();
+  switchView(initialView(), { placeholderId: initialPlaceholder() });
+  window.addEventListener('hashchange', () => switchView(initialView(), { placeholderId: initialPlaceholder() }));
+  document.body.dataset.ready = 'true';
   registerServiceWorker();
   initPersistence();
 }

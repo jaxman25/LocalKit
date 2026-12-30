@@ -386,14 +386,15 @@ button {
 
 .btn--convert.is-done,
 .btn--convert.is-done:disabled {
-  border-color: var(--line-strong);
-  background: transparent;
-  color: var(--secondary);
+  border-color: transparent;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: none;
   opacity: 1;
   cursor: default;
 }
 
-/* Boot error, shown only when a partial cannot load. */
+/* Boot error, shown only when a script cannot run. */
 .boot-error {
   max-width: 42rem;
   margin: 18vh auto 0;
@@ -403,4 +404,49 @@ button {
   font-size: 1rem;
   line-height: 1.5;
   text-align: center;
+}
+
+/* Dismissible load error card, shown inside the workspace only when a real fetch fails. */
+.boot-error-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 16px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow-soft);
+}
+
+.boot-error-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.boot-error-copy strong {
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.boot-error-copy p {
+  color: var(--secondary);
+}
+
+.boot-error-reason {
+  color: var(--muted) !important;
+  font-size: 0.76rem;
+  overflow-wrap: anywhere;
+}
+
+.boot-error-card .btn {
+  flex-shrink: 0;
 }

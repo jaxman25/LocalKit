@@ -1,39 +1,77 @@
-/* Desktop rail, mobile bottom tabs, view switching, and tab focus. */
+/* Primary tabs (Home, Library, Settings), sub-pages, and tab pill state. */
 
-import { TAB_ORDER, VIEWS, VIEW_TITLES } from '../config.js';
+import { TAB_ORDER, TAB_PARENT, VIEWS, VIEW_TITLES } from '../config.js';
+import { DEFAULT_PLACEHOLDER, PLACEHOLDERS } from '../placeholders.js';
 import { state } from '../state.js';
 import { dom } from '../dom.js';
 import { closeContextMenu } from './context-menu.js';
 import { renderInspector } from '../features/inspector.js';
+import { onViewChange, AV_TOOL_IDS } from '../features/av.js';
+import { renderLibrary } from '../features/library.js';
+import { updateSettingsUI } from '../features/settings.js';
+import { logEvent } from '../features/logs.js';
+import { renderPlaceholderView, writeViewHash } from './prepaint.js';
 
-function setActiveTab(tab) {
-  const index = TAB_ORDER.indexOf(tab);
-  const safe = index >= 0 ? tab : 'convert';
+const INSPECTOR_TOOLS = new Set(['edit-metadata', 'media-info', 'exif-removal', 'clean-exif-folder']);
+
+function activeTabFor(view) {
+  return TAB_PARENT[view] || 'home';
+}
+
+function setActiveTab(view) {
+  const tab = activeTabFor(view);
+  const index = Math.max(0, TAB_ORDER.indexOf(tab));
   dom.tabNavs.forEach((nav) => {
-    if (nav) nav.style.setProperty('--tab-index', String(Math.max(0, index)));
+    if (nav) nav.style.setProperty('--tab-index', String(index));
   });
   dom.tabItems.forEach((item) => {
-    const active = item.dataset.tab === safe;
+    const active = item.dataset.tab === tab;
     item.classList.toggle('is-active', active);
     if (active) item.setAttribute('aria-current', 'page');
     else item.removeAttribute('aria-current');
   });
 }
 
-function switchView(view) {
-  const next = VIEWS.includes(view) ? view : 'convert';
+function switchView(view, options = {}) {
+  const next = VIEWS.includes(view) ? view : 'home';
+  const changed = state.view !== next || (next === 'soon' && options.placeholderId && options.placeholderId !== state.placeholderId);
+
+  let placeholderId = null;
+  if (next === 'soon') {
+    placeholderId = PLACEHOLDERS[options.placeholderId]
+      ? options.placeholderId
+      : (PLACEHOLDERS[state.placeholderId] ? state.placeholderId : DEFAULT_PLACEHOLDER);
+    state.placeholderId = placeholderId;
+    state.activeToolId = placeholderId;
+    renderPlaceholderView(placeholderId);
+  }
+  if (next === 'convert') state.activeToolId = 'convert-image';
+  if (next === 'av' && !AV_TOOL_IDS.has(state.activeToolId)) state.activeToolId = 'convert-audio';
+  if (next === 'inspector' && !INSPECTOR_TOOLS.has(state.activeToolId)) state.activeToolId = 'edit-metadata';
+
   state.view = next;
   dom.views.forEach((section) => {
     section.hidden = section.dataset.view !== next;
   });
-  dom.topbarCrumb.textContent = VIEW_TITLES[next];
+  document.body.dataset.view = next;
+  dom.topbarCrumb.textContent = next === 'soon'
+    ? PLACEHOLDERS[placeholderId].title
+    : (VIEW_TITLES[next] || next);
   setActiveTab(next);
+  writeViewHash(next, placeholderId);
   closeContextMenu(false);
   if (next === 'inspector') renderInspector();
-  window.scrollTo(0, 0);
+  if (next === 'library') renderLibrary();
+  if (next === 'settings') updateSettingsUI();
+  onViewChange(next);
+  if (changed) {
+    window.scrollTo(0, 0);
+    logEvent(`View: ${placeholderId ? `soon-${placeholderId}` : next}`);
+  }
 }
 
-function focusVisibleTab(tab) {
+function focusVisibleTab(view) {
+  const tab = activeTabFor(view);
   const matches = dom.tabItems.filter((item) => item.dataset.tab === tab && item.offsetParent !== null);
   if (matches.length) matches[0].focus({ preventScroll: true });
 }

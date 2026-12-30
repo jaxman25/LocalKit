@@ -1,14 +1,14 @@
 {
-  "name": "LocalKit — Private image workspace",
+  "name": "LocalKit — Private image, audio & video workspace",
   "short_name": "LocalKit",
-  "description": "Convert images, save presets, and inspect metadata without uploading files. Local-first, offline, with no telemetry and no limits.",
+  "description": "Convert images, audio, and video, split CUE albums, and inspect metadata without uploading files. Local-first, offline, with no telemetry, no Pro tier, and no daily limits.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0B0B0B",
   "theme_color": "#0B0B0B",
-  "categories": ["photo", "productivity", "utilities"],
+  "categories": ["photo", "video", "productivity", "utilities"],
   "icons": [
     {
       "src": "icons/icon-192.png",

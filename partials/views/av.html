@@ -1,0 +1,335 @@
+<section class="view av-view" data-view="av" id="view-av" hidden aria-labelledby="avTitle">
+  <header class="subpage-head av-head">
+    <button type="button" class="icon-btn back-btn" data-view-link="tools" aria-label="Back to Your tools">
+      <svg class="icon" aria-hidden="true"><use href="#icon-chevron-left"></use></svg>
+    </button>
+    <div class="subpage-head-copy">
+      <p class="eyebrow">Audio &amp; Video · Free</p>
+      <h1 id="avTitle" class="subpage-title">Audio &amp; Video</h1>
+      <p class="subpage-lede" id="avLede">Convert, compress, trim, and extract with FFmpeg in this browser. No uploads, no accounts, and every format is free.</p>
+    </div>
+  </header>
+
+  <section class="card drop-card av-drop-card" aria-label="Add audio and video files">
+    <button type="button" class="dropzone av-dropzone" id="avDropzone" aria-label="Add audio or video files: drop files here or press to choose files">
+      <span class="drop-icon" aria-hidden="true">
+        <svg class="icon"><use href="#icon-av"></use></svg>
+      </span>
+      <span class="drop-title av-drop-title" id="avDropTitle">Drop audio or video here</span>
+      <span class="drop-sub" id="avDropSub">or pick files from your device. Nothing is uploaded.</span>
+      <span class="drop-browse">
+        <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+        Choose files
+      </span>
+      <span class="drop-hint">MP4 · MOV · MKV · WebM · M4A · WAV · FLAC · MP3 · AAC · OGG · OPUS · WMA · MKA · SPX · AMR · CUE · up to 300 MB each</span>
+    </button>
+    <input class="visually-hidden" type="file" id="avFileInput" accept="video/*,audio/*,.mp4,.mov,.mkv,.webm,.m4a,.wav,.flac,.mp3,.aac,.ogg,.opus,.wma,.mka,.spx,.amr,.cue,.srt,.vtt,.ass,.ssa" multiple>
+  </section>
+
+  <!-- The queue card is shared with Home. It moves between this mount and #homeQueueMount. -->
+  <div class="av-queue-mount" id="avQueueMount">
+    <section class="card av-queue-card" id="avQueueCard" aria-labelledby="avQueueTitle">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Queue</p>
+          <h2 id="avQueueTitle">Files and jobs</h2>
+        </div>
+        <span class="badge" id="avQueueBadge">0 items</span>
+      </div>
+      <p class="av-helper" id="avQueueHint">Add files to get started. Jobs run one at a time in this tab, and files never leave your device.</p>
+      <div class="av-queue" id="avQueueList" role="list" aria-live="off"></div>
+      <div class="av-empty" id="avQueueEmpty">
+        <span class="av-empty-icon" aria-hidden="true"><svg class="icon"><use href="#icon-av"></use></svg></span>
+        <p><strong>No audio or video yet.</strong><br>Drop a file above, or add a CUE sheet with its FLAC or WAV file to split an album.</p>
+      </div>
+      <div class="av-queue-foot">
+        <button type="button" class="text-btn" id="avClearFinishedBtn" hidden>Clear finished</button>
+        <button type="button" class="btn btn--small btn--soft av-clear-btn" id="avClearQueueBtn">
+          <span id="avClearQueueLabel">Hold to clear queue</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <section class="card av-options-card" id="avOptions" aria-labelledby="avOptionsTitle">
+    <div class="card-head">
+      <div>
+        <p class="eyebrow">Output</p>
+        <h2 id="avOptionsTitle">Conversion settings</h2>
+      </div>
+      <span class="badge" id="avFormatBadge">MP4</span>
+    </div>
+
+    <details class="av-group" id="avGroupFormat" data-av-group="format" open>
+      <summary class="av-group-summary">
+        <span class="av-group-heading">
+          <span class="av-group-badge" aria-hidden="true"><svg class="icon"><use href="#icon-sliders"></use></svg></span>
+          <span class="av-group-copy">
+            <strong>Format &amp; task</strong>
+            <small id="avSumFormat">Convert · MP4</small>
+          </span>
+        </span>
+        <svg class="icon av-group-chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+      </summary>
+      <div class="av-group-body">
+        <div class="field">
+          <span class="field-label" id="avTaskLabel">Task</span>
+          <div class="pill-selector" id="avTaskGroup" role="radiogroup" aria-labelledby="avTaskLabel"></div>
+          <p class="field-help" id="avTaskHelp"></p>
+        </div>
+
+        <div class="field" id="avFormatField">
+          <span class="field-label" id="avFormatLabel">Output format</span>
+          <div class="av-format-groups">
+            <div class="av-format-row">
+              <span class="av-group-label">Audio</span>
+              <div class="pill-selector" id="avAudioFormats" role="radiogroup" aria-label="Audio output format"></div>
+            </div>
+            <div class="av-format-row">
+              <span class="av-group-label">Video</span>
+              <div class="pill-selector" id="avVideoFormats" role="radiogroup" aria-label="Video output format"></div>
+            </div>
+          </div>
+          <p class="field-help" id="avFormatHelp"></p>
+        </div>
+
+        <div class="av-settings" id="avGifSettings" hidden>
+          <div class="av-field-row av-four">
+            <div class="field">
+              <label class="field-label" for="avGifStart">Start (seconds)</label>
+              <input class="text-input av-number" type="number" id="avGifStart" min="0" step="0.1" value="0">
+            </div>
+            <div class="field">
+              <label class="field-label" for="avGifLength">Length (seconds)</label>
+              <input class="text-input av-number" type="number" id="avGifLength" min="0.2" max="30" step="0.1" value="3">
+            </div>
+            <div class="field">
+              <label class="field-label" for="avGifFps">Frames per second</label>
+              <input class="text-input av-number" type="number" id="avGifFps" min="4" max="30" step="1" value="12">
+            </div>
+            <div class="field">
+              <label class="field-label" for="avGifWidth">Width (pixels)</label>
+              <input class="text-input av-number" type="number" id="avGifWidth" min="160" max="1280" step="2" value="480">
+            </div>
+          </div>
+          <p class="field-help">Makes one animated GIF for each queued video. The format, codec, and audio settings are ignored for this task.</p>
+        </div>
+
+        <div class="av-settings" id="avSplitSettings" hidden>
+          <div class="field av-short-field">
+            <label class="field-label" for="avSplitSeconds">Segment length (seconds)</label>
+            <input class="text-input av-number" type="number" id="avSplitSeconds" min="2" max="3600" step="1" value="60">
+            <p class="field-help">Splits each queued file by time without re-encoding. Video cuts land on keyframes. The selected output format is ignored and each part keeps the source container.</p>
+          </div>
+        </div>
+
+        <div class="av-settings" id="avSubsSettings" hidden>
+          <p class="field-help">Extracts the first subtitle stream from each queued file into an SRT file. Files without subtitles show a clear error. Nothing is re-encoded.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="av-group" id="avVideoSettings" data-av-group="video">
+      <summary class="av-group-summary">
+        <span class="av-group-heading">
+          <span class="av-group-badge" aria-hidden="true"><svg class="icon"><use href="#icon-video"></use></svg></span>
+          <span class="av-group-copy">
+            <strong>Video</strong>
+            <small id="avSumVideo">H.264 · Medium</small>
+          </span>
+        </span>
+        <svg class="icon av-group-chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+      </summary>
+      <div class="av-group-body">
+        <div class="field">
+          <span class="field-label" id="avCodecLabel">Video codec</span>
+          <div class="pill-selector" id="avCodecGroup" role="radiogroup" aria-labelledby="avCodecLabel"></div>
+          <p class="field-help" id="avCodecHelp"></p>
+        </div>
+
+        <div class="field">
+          <span class="field-label" id="avPresetLabel">Compression preset</span>
+          <div class="pill-selector" id="avPresetGroup" role="radiogroup" aria-labelledby="avPresetLabel"></div>
+          <p class="field-help" id="avPresetHelp"></p>
+        </div>
+
+        <div class="av-custom-grid" id="avCustomFields" hidden>
+          <div class="field">
+            <div class="quality-head">
+              <label class="field-label" for="avCustomBitrate">Video bitrate</label>
+              <output class="quality-value" id="avCustomBitrateValue" for="avCustomBitrate">4.0 Mbps</output>
+            </div>
+            <input type="range" id="avCustomBitrate" min="500" max="20000" step="500" value="4000">
+          </div>
+          <div class="field">
+            <label class="field-label" for="avCustomHeight">Max height</label>
+            <select class="text-input av-select" id="avCustomHeight">
+              <option value="0">Original</option>
+              <option value="2160">2160p (4K)</option>
+              <option value="1440">1440p</option>
+              <option value="1080" selected>1080p</option>
+              <option value="720">720p</option>
+              <option value="480">480p</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="av-estimate" role="status" aria-live="polite">
+          <div class="av-estimate-head">
+            <span class="av-estimate-label">Estimated size</span>
+            <strong id="avEstimate">Add a video to see an estimate.</strong>
+          </div>
+          <span class="field-help" id="avEstimateNote">Estimate uses duration × video and audio bitrate. Real files can be smaller or larger.</span>
+        </div>
+      </div>
+    </details>
+
+    <details class="av-group" id="avAudioSettings" data-av-group="audio">
+      <summary class="av-group-summary">
+        <span class="av-group-heading">
+          <span class="av-group-badge" aria-hidden="true"><svg class="icon"><use href="#icon-volume"></use></svg></span>
+          <span class="av-group-copy">
+            <strong>Audio</strong>
+            <small id="avSumAudio">MP3 · 192k CBR</small>
+          </span>
+        </span>
+        <svg class="icon av-group-chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+      </summary>
+      <div class="av-group-body">
+        <span class="av-lossless-note" id="avAudioLosslessNote" hidden>Lossless · no bitrate limit</span>
+
+        <div class="field" id="avModeField">
+          <span class="field-label" id="avModeLabel">Bitrate mode</span>
+          <div class="pill-selector" id="avModeGroup" role="radiogroup" aria-labelledby="avModeLabel"></div>
+          <p class="field-help" id="avModeHelp"></p>
+        </div>
+
+        <div class="field" id="avBitrateField">
+          <span class="field-label" id="avBitrateLabel">Audio bitrate</span>
+          <div class="pill-selector" id="avBitrateGroup" role="radiogroup" aria-labelledby="avBitrateLabel"></div>
+        </div>
+
+        <div class="options-grid av-audio-grid">
+          <div class="field">
+            <span class="field-label" id="avRateLabel">Sample rate</span>
+            <div class="pill-selector" id="avRateGroup" role="radiogroup" aria-labelledby="avRateLabel"></div>
+          </div>
+          <div class="field">
+            <span class="field-label" id="avChannelsLabel">Channels</span>
+            <div class="pill-selector" id="avChannelsGroup" role="radiogroup" aria-labelledby="avChannelsLabel"></div>
+            <p class="field-help" id="avChannelsHelp"></p>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="av-group" id="avPolishSettings" data-av-group="polish">
+      <summary class="av-group-summary">
+        <span class="av-group-heading">
+          <span class="av-group-badge" aria-hidden="true"><svg class="icon"><use href="#icon-wave"></use></svg></span>
+          <span class="av-group-copy">
+            <strong>Sound polish</strong>
+            <small id="avSumPolish">Loudness off · Flat</small>
+          </span>
+        </span>
+        <svg class="icon av-group-chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+      </summary>
+      <div class="av-group-body">
+        <div class="av-field-row av-three">
+          <div class="field">
+            <span class="field-label" id="avLoudnessLabel">Loudness normalization</span>
+            <div class="pill-selector" id="avLoudnessGroup" role="radiogroup" aria-labelledby="avLoudnessLabel"></div>
+            <p class="field-help">Target loudness in LUFS. Off keeps the original level.</p>
+          </div>
+          <div class="field">
+            <span class="field-label" id="avBalanceLabel">Volume balance</span>
+            <div class="pill-selector" id="avBalanceGroup" role="radiogroup" aria-labelledby="avBalanceLabel"></div>
+            <p class="field-help">Evens out quiet and loud parts.</p>
+          </div>
+          <div class="field">
+            <span class="field-label" id="avEqLabel">Equalizer preset</span>
+            <div class="pill-selector" id="avEqGroup" role="radiogroup" aria-labelledby="avEqLabel"></div>
+            <p class="field-help">Shapes the tone before loudness.</p>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="av-group av-video-tools" id="avVideoTools" data-av-group="tools">
+      <summary class="av-group-summary">
+        <span class="av-group-heading">
+          <span class="av-group-badge" aria-hidden="true"><svg class="icon"><use href="#icon-film"></use></svg></span>
+          <span class="av-group-copy">
+            <strong>Video tools</strong>
+            <small id="avSumTools">Crop, stabilize, subtitles, merge</small>
+          </span>
+        </span>
+        <svg class="icon av-group-chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+      </summary>
+      <div class="av-group-body">
+        <div class="av-field-row av-three">
+          <div class="field">
+            <label class="field-label" for="avCrop">Crop (width:height:x:y)</label>
+            <input class="text-input" type="text" id="avCrop" placeholder="e.g. 1280:720:0:0" autocomplete="off" spellcheck="false">
+            <p class="field-help">Leave empty to keep the full frame. Width and height must be even.</p>
+          </div>
+          <div class="field av-check-field">
+            <label class="av-check" for="avStabilize">
+              <input type="checkbox" id="avStabilize">
+              <span>Stabilize shaky video</span>
+            </label>
+            <p class="field-help">Uses FFmpeg's deshake filter. Works best on short clips.</p>
+          </div>
+          <div class="field">
+            <label class="av-check" for="avBurnSubs">
+              <input type="checkbox" id="avBurnSubs">
+              <span>Burn in subtitles</span>
+            </label>
+            <select class="text-input av-select" id="avSubtitleSelect" aria-label="Subtitle file to burn in">
+              <option value="">Add an SRT, VTT, or ASS file</option>
+            </select>
+            <p class="field-help">Draws the subtitle file into the picture. Not available with Copy.</p>
+          </div>
+        </div>
+        <div class="av-tools-actions">
+          <button type="button" class="btn btn--small btn--soft" id="avMergeBtn">
+            <svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg>
+            Merge queued files (no re-encode)
+          </button>
+          <p class="field-help" id="avMergeHelp">Joins 2 or more queued files in queue order into the selected output container. Streams are copied, so HDR10, HLG, and HDR10+ data stay intact. Inputs must share codec and format.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <div class="card action-bar av-action-bar">
+    <p class="action-note" id="avActionNote" role="status" aria-live="polite">Add audio or video files to get started.</p>
+    <button type="button" class="btn btn--convert av-cta" id="avConvertBtn" disabled aria-busy="false" aria-disabled="true">
+      <span class="av-cta-idle">
+        <svg class="icon btn-icon av-cta-icon" aria-hidden="true"><use id="avCtaIcon" href="#icon-arrow-right"></use></svg>
+        <span id="avCtaLabel">Convert files</span>
+      </span>
+      <span class="av-cta-progress" id="avCtaProgress">
+        <span class="av-cta-progress-meta">
+          <span class="av-cta-job" id="avCtaJob">Converting</span>
+          <span class="av-cta-pct" id="avCtaPct">0%</span>
+        </span>
+        <span class="av-cta-track" aria-hidden="true"><span class="av-cta-fill" id="avCtaFill"></span></span>
+      </span>
+    </button>
+  </div>
+
+  <section class="card av-history-card" aria-labelledby="avHistoryTitle">
+    <div class="card-head">
+      <div>
+        <p class="eyebrow">Recent</p>
+        <h2 id="avHistoryTitle">History</h2>
+      </div>
+      <button type="button" class="text-btn" id="avHistoryClearBtn" hidden>Clear history</button>
+    </div>
+    <p class="av-helper">Finished, cancelled, and failed jobs appear here after a reload. Output files stay in the queue until you close this tab.</p>
+    <ul class="av-history-list" id="avHistoryList"></ul>
+  </section>
+
+  <footer class="page-foot">Audio and video stay in this tab, but FFmpeg in a browser is slower than a desktop app. Keep this tab open while jobs run. AV1 and HEVC take the most time. Lossless formats are always free.</footer>
+</section>

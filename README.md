@@ -1,44 +1,107 @@
 # LocalKit
 
-**A private, local-first image workspace that runs entirely in your browser.**
+**A private, local-first workspace for images, audio, and video that runs entirely in your browser.**
 
-LocalKit converts images, saves conversion presets, and inspects file metadata without uploading anything. Files are read, decoded, converted, and downloaded inside the browser tab. There is no server, no account, no telemetry, and no daily limit.
+LocalKit converts images, converts and edits audio and video with bundled FFmpeg, saves image conversion presets, and inspects image metadata without uploading anything. Files are read, decoded, converted, and downloaded inside the browser tab. There is no server, no account, no telemetry, and no daily limit.
 
-![Status](https://img.shields.io/badge/status-v0.2%20preview-1A1A1A)
+![Status](https://img.shields.io/badge/status-v0.6%20preview-1A1A1A)
 ![Platform](https://img.shields.io/badge/platform-web%20%2F%20offline%20PWA-333333)
 ![Dependencies](https://img.shields.io/badge/runtime%20dependencies-none-1A1A1A)
+![FFmpeg](https://img.shields.io/badge/FFmpeg-bundled%20locally-1A1A1A)
 
 ## What you get
 
-- **Fully local processing** — images never leave the device. Conversion uses `createImageBitmap`, `<canvas>`, and `canvas.toBlob`.
-- **Application shell** — a left navigation rail on desktop, a floating bottom tab bar on mobile, and three work views: Convert, Inspector, and Presets.
-- **Queue drawer** — a right-side drawer with stacked pill cards, search, per-file context menus, and real conversion status.
-- **Persistent queue** — original files, finished outputs, status, and drawer state can survive a reload through IndexedDB.
-- **Background continuation** — conversion keeps running while you switch views, open settings, close the drawer, or search the queue.
-- **Saved presets** — three built-in presets plus your own. A preset stores an output format and quality level.
-- **Metadata Inspector** — codec, resolution, HDR indication, bitrate for animated files, file size, and embedded tags read from file headers.
-- **Installable offline app** — a web app manifest and service worker cache the app shell. After the first load over HTTP(S), LocalKit opens and works offline.
-- **Free for everyone** — every feature is available with no Pro tier, no upgrade prompts, no daily limits, and no tracking.
+- **Fully local processing** — nothing is uploaded. Images use `createImageBitmap`, `<canvas>`, and `canvas.toBlob`. Audio and video use FFmpeg WebAssembly hosted from this project's own `vendor/ffmpeg/` folder.
+- **Application shell** — a left navigation rail on desktop and a three-item floating bottom tab bar on mobile (**Home**, **Library**, **Settings**), plus a **+ Open tools** pill that opens the **Your tools** directory. Tools open the image converter, the metadata inspector, the audio/video workspace, or a monochrome **Coming soon** screen for placeholder tools. A **Presets** manager lives inside Settings.
+- **Audio / Video workspace** — its own inline queue, options, per-file progress, history, and tools. See [Audio / Video module](#audio--video-module).
+- **Queue drawer for images** — a right-side drawer with stacked pill cards, search, per-file context menus, and real conversion status.
+- **Persistent image queue** — original images, finished outputs, status, and drawer state can survive a reload through IndexedDB.
+- **Background continuation** — a batch keeps running while you switch views, open settings, close the drawer, or search the image queue. The tab must stay open.
+- **Saved image presets** — three built-in presets plus your own. A preset stores an output format and quality level.
+- **Metadata Inspector** — image codec, resolution, HDR indication, bitrate for animated files, file size, and embedded tags read from file headers.
+- **Installable offline app** — a web app manifest and service worker cache the app shell and the FFmpeg wrapper/core JavaScript. The two FFmpeg WebAssembly engines are cached on first use. After the first online load, LocalKit opens offline.
+- **Free for everyone** — every feature is available with no Pro tier, no upgrade prompts, no daily limits, and no tracking. Every lossless audio and video format is free.
 - **Three themes** — Dark (default), Light, and AMOLED.
-- **No false progress** — progress reflects only real conversion state. Skeleton states appear only while thumbnails, metadata, or restored jobs are genuinely loading.
-- **Reduced-motion support** — animation and transitions are removed when `prefers-reduced-motion` is set.
+- **No false progress** — AV progress reflects only real FFmpeg progress events. Skeleton states appear only while thumbnails, metadata, or restored jobs are genuinely loading.
+- **Reduced-motion support** — animations, magnetic pull, tilt, and transitions are removed when `prefers-reduced-motion` is set.
 
 ### Honest scope of the cross-platform app
 
-LocalKit is an **installable Progressive Web App**, not a native `.exe`, `.dmg`, or Android APK. It runs in current browsers on Windows, macOS, Linux, and Android, and it can be installed to its own window from a supported browser over HTTPS (or `localhost`). Offline caching and installation need that secure context. LocalKit must be served over HTTP(S): it loads HTML partials and native ES modules at startup, so opening `index.html` directly from disk (`file://`) does not work.
+LocalKit is an **installable Progressive Web App**, not a native `.exe`, `.dmg`, or Android APK. It runs in current browsers on Windows, macOS, Linux, and Android, and it can be installed to its own window from a supported browser over HTTPS (or `localhost`). Offline caching and installation need that secure context. LocalKit must be served over HTTP(S): it loads HTML partials and native ES modules at startup, so opening `index.html` directly from disk (`file://`) does not work. Audio and video need a browser with WebAssembly and Web Workers. The FFmpeg builds are single-threaded, so COOP/COEP headers and `SharedArrayBuffer` are not needed.
 
 ## Features in detail
 
-### Conversion
+### Image conversion
 
 - **Output formats:** WebP, PNG, JPG.
 - **Quality control:** adjustable for WebP and JPG. PNG is always lossless and disables the slider.
 - **Input formats:** PNG, JPG, WebP, GIF, BMP, AVIF.
 - **Batch limits:** up to 40 queued images, each 40 MB or smaller. Extra or unsupported files are skipped with a plain-language notice.
 - **Changing settings:** changing format, quality, or preset after a conversion puts affected files back in the queue and removes stale downloads, so a download never uses old settings.
-- **Errors:** damaged, oversized, unsupported, or undecodable files get a failed card with a reason while the rest of the batch continues.
-- **Retry:** failed files can be retried from the card menu or the Convert button.
+- **Errors and retry:** damaged, oversized, unsupported, or undecodable files get a failed card with a reason while the rest of the batch continues. Failed files can be retried from the card menu or the Convert button.
 - **Downloads:** each finished card offers a download link with a filename based on the original name and the new format.
+
+### Audio / Video module
+
+Open **+ Open tools** (the rail button, the floating pill on Home, or the bottom bar on mobile), then pick **Convert Audio** or another audio/video tool. The audio/video workspace has its own drop zone, inline queue, collapsible settings groups, recent history, and Convert button. The same queue card is shown on **Home** as the main list once files are added. The top-bar **Queue** drawer lists the image queue; its counter includes audio/video items and points to Home when the audio/video queue has files.
+
+#### Inputs and outputs
+
+- **Input audio/video:** MP4, MOV, MKV, WebM, M4A, WAV, FLAC, MP3, AAC, OGG, OPUS, WMA, MKA, SPX, AMR. Helper files: CUE, SRT, VTT, ASS, SSA.
+- **Output audio:** MP3, AAC, M4A, OGG, OPUS, WMA, FLAC, WAV, ALAC (in M4A), AIFF.
+- **Output video:** MP4, MKV, WebM, MOV.
+- **Lossless formats:** FLAC, WAV, ALAC, and AIFF are always free. They show **Lossless** and hide bitrate controls.
+- **Size limits in the UI:** up to 24 media files, 60 total jobs including CUE track jobs, and 300 MB per file. Unsupported, oversized, or overflowing files are skipped with a toast.
+
+#### Audio options
+
+- **Bitrate mode:** CBR, VBR, and ABR where the encoder supports them. MP3 supports all three. Native AAC (AAC/M4A) supports VBR (`-q:a`) and uses `-b:a` for both CBR and ABR. OGG (Vorbis) offers VBR and ABR only. Opus offers VBR, CBR, and ABR. WMA is CBR only.
+- **Audio bitrate:** 96, 128, 160, 192, 256, or 320 kbps. For VBR, the selected target maps to the encoder's quality scale.
+- **Sample rate:** Auto, 22.05 kHz, 32 kHz, 44.1 kHz, 48 kHz, or 96 kHz, limited by format (MP3, Opus, and WMA top out at 48 kHz; the other formats allow 96 kHz). Auto keeps the source rate unless a filter resamples it; loudness normalization, for example, can raise the output rate to 192 kHz.
+- **Channels:** Auto, Mono, Stereo, 5.1. MP3 and WMA disable 5.1 in this build. 5.1 sets six output channels with FFmpeg; from a stereo source this is an upmix, not a true surround mix.
+- **Loudness normalization:** Off, -14, -16, -18, or -23 LUFS, using FFmpeg `loudnorm`.
+- **Volume balance:** Off, Gentle, or Strong, using `dynaudnorm`.
+- **Equalizer presets:** Flat, Bass boost, Vocal boost, Treble boost, Podcast. Filters run before loudness.
+
+#### Video options
+
+| Container | Allowed codecs |
+| --- | --- |
+| MP4 | H.264, HEVC, AV1 |
+| MKV | H.264, HEVC, AV1 |
+| WebM | AV1, VP9 |
+| MOV | H.264, HEVC, AV1 |
+
+- **Compression presets:** Small (up to 720p, about 1.5 Mbps), Medium (up to 1080p, about 4 Mbps), Large (up to 4K, about 8 Mbps), Custom, and Copy.
+- **Custom preset:** video bitrate slider from 0.5 to 20 Mbps and a maximum height choice (Original, 2160p, 1440p, 1080p, 720p, 480p). Scaling never enlarges an input; it only fits within the chosen bounds and keeps even dimensions.
+- **Copy preset:** stream copy. The video is not re-encoded. Crop, stabilize, and subtitle burn are unavailable and return a clear error.
+- **Estimated size:** duration × video and audio bitrate for the files in the queue. Copy uses the source video size as its estimate. Estimates exclude CUE track jobs and lossless audio has no numeric estimate. The estimate is approximate.
+- **Video tools:** crop (`width:height:x:y`, even dimensions required), stabilize (`deshake`), burn-in subtitles from a selected external subtitle file, and merge.
+- **Merge queued files:** appears in Video tools when a video output format is selected. It joins queued media files in queue order into the selected container with stream copy and no re-encode. Inputs must share codec and stream parameters; incompatible files fail with an FFmpeg error. Source jobs stay in the queue.
+
+#### HDR handling
+
+- Detection comes from FFmpeg's probe log color fields (`smpte2084`, `arib-std-b67`, HDR10+ / dynamic HDR text, and Dolby Vision tags). It is best-effort and shown as a queue-card tag such as HDR10, HLG, HDR10+, or Dolby Vision.
+- **Copy preset and Merge** copy the video bitstream without re-encoding, so HDR10, HLG, and any HDR10+ dynamic metadata already in the stream stay intact.
+- **HEVC, AV1, and VP9 re-encodes** on an HDR input write 10-bit (`yuv420p10le`) video with BT.2020 primaries, the detected transfer function (PQ or HLG), and BT.2020 non-constant luminance matrix tags.
+- **Not guaranteed:** HDR10+ dynamic metadata on a re-encode. It is not generated or carried through the HEVC/AV1 encoders in this build. There is no separate mastering-display side-data extraction, and Dolby Vision is not handled beyond detection and stream copy.
+
+#### CUE splitting, subtitles, GIF, and split tasks
+
+- **CUE splitting:** add a `.cue` sheet and its FLAC or WAV source together. The CUE `FILE` name or the audio basename is paired with the queued source. The source card is hidden and replaced by one track job per CUE track (`INDEX 01` entries). FLAC sources produce FLAC tracks; WAV sources produce 16-bit PCM WAV tracks. Track titles become filenames. Each CUE can add up to 30 tracks. The source audio file is never modified. Removing all tracks shows the source again.
+- **Task selector:** Convert, Clip to GIF, Split by time, and Extract subtitles. The CUE track jobs are fixed operations and always run as their split format, independent of the current format selector.
+- **Clip to GIF:** start time, length, frame rate, and width. It makes one animated GIF per queued video and ignores format, codec, and audio settings. It fails clearly for audio-only files.
+- **Split by time:** segment length in seconds (2 to 3600). It cuts with stream copy and no re-encode. Cuts land on keyframes. Each part keeps the source container and extension and is named `<base>_part001.<ext>`, and so on. The selected output format is ignored.
+- **Extract subtitles:** saves the first embedded subtitle stream of each queued video as an SRT file with `subrip`. Files without subtitles show an error.
+- **Burn in subtitles:** uses a subtitle file you add (SRT, VTT, ASS, SSA) and select in Video tools. Embedded subtitle streams are not auto-selected. Burning is re-encoding only and is not available with Copy.
+
+#### Queue, progress, cancel, and history
+
+- Each card starts with static skeleton placeholders for metadata and video thumbnails. Once FFmpeg probing finishes, it shows codec, dimensions, duration, an HDR tag when detected, and a captured video frame thumbnail; audio cards use an audio icon.
+- Jobs run one at a time in the tab. Switching views or opening settings does not stop the batch.
+- Progress comes from FFmpeg progress events. The primary button morphs from **Convert** into a progress display with the active filename, percentage, and a `#6B6B6B` track with a `#FFFFFF` fill. It reverts to idle when the batch finishes or the active job is cancelled.
+- **Cancel:** a queued card is marked Cancelled immediately. Cancelling the active job terminates the FFmpeg worker, marks the job Cancelled, and lets the remaining queued jobs continue (the next job reloads the engine). **Retry** re-queues a failed or cancelled job. **Remove** deletes a card; **Clear finished** removes done, failed, and cancelled cards; **Hold to clear queue** (about 0.65 s) clears the whole AV queue, CUE sheets, and subtitle selections.
+- **History:** the last 8 finished, cancelled, or failed AV jobs are stored in `localStorage` as text records (source name, output name, format, bytes, status, time). No files are stored there. AV queue jobs, outputs, and AV settings are not restored after a reload; outputs are temporary blob links for the current tab.
 
 ### Presets
 
@@ -50,54 +113,44 @@ Built in:
 | Share-friendly JPG | JPG | 85 |
 | Lossless PNG | PNG | Lossless |
 
-- The current conversion setup can be saved as a custom preset with a name up to 32 characters.
+- The current image conversion setup can be saved as a custom preset with a name up to 32 characters.
 - Custom presets are stored in `localStorage` and appear on the Convert screen and in the Presets view.
 - A preset that matches the current setup is marked **In use**.
 - Built-in presets cannot be deleted. Deleting a custom preset requires holding its delete control.
-- Presets are settings only. They do not automatically start a conversion.
+- Presets are image settings only. They do not automatically start a conversion.
 
 ### Metadata Inspector
 
-The Inspector reads the files in the queue. Selecting a file shows:
+The Inspector reads the image files in the image queue. Selecting a file shows codec, resolution, an HDR indication from header fields, animation bitrate where relevant, file size, the next output target, and up to 10 embedded tags. Parsing is best-effort and local from PNG, JPEG/EXIF, WebP, GIF, BMP, and AVIF/ISO BMFF headers. Missing fields show `—` or `Unknown` instead of an invented value. It does not inspect the audio/video queue.
 
-- **Codec** — container and bit-depth/channel details when available from the header.
-- **Resolution** — width and height, with a megapixel count.
-- **HDR** — `SDR`, `HDR · PQ`, `HDR · HLG`, `Extended range`, or `Unknown`, based on color-transfer fields in the header. This is a header-level indication, not a full color-managed analysis.
-- **Bitrate** — derived from file size and animation duration for animated GIF and WebP. Still images show `—` because bitrate does not apply without a duration.
-- **File size** — original input size.
-- **Output target** — the format the next Convert action will use.
-- **Tags** — up to 10 embedded tags, such as PNG text chunks and JPEG EXIF fields (camera, orientation, exposure, capture date, and similar).
-
-Parsing is best-effort and done locally from the file header. Supported readers include PNG, JPEG/EXIF, WebP, GIF, BMP, and AVIF/ISO BMFF. If a field is missing from the header, LocalKit shows an honest fallback instead of inventing a value.
-
-### Queue drawer and search
+### Image queue drawer and search
 
 - Open the drawer from the **Queue** button in the top bar. On desktop it slides in from the right; on mobile it fills the screen with an 8 px inset.
-- The search control expands inline on click or focus. Typing filters cards by filename, format, status, error, output name, codec, HDR label, dimensions, and tag names and values.
-- Search collapses and clears on blur. It also collapses on `Escape`, which returns focus to the search button. It never expands automatically on page load.
+- The search control expands inline on click or focus. Typing filters cards by filename, format, status, error, output name, codec, HDR label, dimensions, and tag names and values. Search collapses and clears on blur; `Escape` collapses it and returns focus to the search button. It never expands automatically on page load.
 - Each card has an origin-aware menu with only the actions that apply: **Inspect**, **Download** when finished, **Retry** when failed, and **Remove**.
-- Clearing the whole queue requires pressing and holding **Hold to clear** for about 0.65 s. A quick click does nothing.
-- The queue count stays visible in the top bar and on the mobile queue button. While converting, the trigger shows a real progress fill.
+- Clearing the whole queue requires holding **Hold to clear** for about 0.65 s. A quick click does nothing.
+- The queue count stays visible in the top bar and on the mobile queue button. While an image batch is converting, the trigger shows a real progress fill.
 
 ### Persistence and background continuation
 
 Two settings control the convenience features:
 
-- **Keep queue after reload** — stores the queue in IndexedDB (`localkit-db`, store `jobs`): the original file, output blob for finished files, status, error text, and creation time. On reload, thumbnails are regenerated from the stored files, metadata is read again, and outputs are restored as blob links. Turning this off clears stored jobs immediately.
-- **Open queue after adding files** — opens the drawer when files are added. Turn it off to stay on the current view.
+- **Keep queue after reload** — stores the image queue in IndexedDB (`localkit-db`, store `jobs`): the original file, output blob for finished files, status, error text, and creation time. On reload, thumbnails are regenerated, metadata is read again, and outputs are restored as blob links. Turning this off clears stored jobs immediately.
+- **Open queue after adding files** — opens the image queue drawer when files are added. Turn it off to stay on the current view.
 
 What **background continuation** means here:
 
-- A conversion batch runs file by file in the page. You can switch between Convert, Inspector, and Presets, open and close settings, open or close the drawer, search the queue, remove items, and the batch continues.
-- Finished work is saved as it completes, so a reload or offline relaunch can restore completed outputs.
-- It does **not** mean native OS background execution. If the tab or installed app window is closed, reloaded mid-conversion, or suspended by the operating system, an in-progress batch stops. Unfinished jobs restored from storage return as **Queued**, not resumed automatically.
+- An image conversion batch runs file by file in the page. You can switch views, open and close settings, open or close the drawer, search the queue, and remove items while it continues.
+- An AV batch also keeps running while you switch views or open the image drawer, because the AV workspace and its runner stay in memory. Leaving the Audio / Video view does not cancel jobs.
+- Finished image work is saved as it completes if **Keep queue after reload** is on. AV history is saved as text, but AV outputs and queued AV jobs are not persisted; reload or closing the tab discards them.
+- It does **not** mean native OS background execution. If the tab or installed app window is closed, reloaded mid-conversion, or suspended by the operating system, an in-progress batch stops. Unfinished image jobs restored from storage return as **Queued**, not resumed automatically.
 
 ### Themes and fixed dark surfaces
 
 - **Dark** uses a `#0B0B0B` canvas with `#1A1A1A` cards.
 - **Light** uses a `#D9D9D9` canvas with white cards and dark ink.
 - **AMOLED** uses a true `#000000` canvas with `#1A1A1A` cards.
-- The navigation rail, bottom tab bar, queue drawer, settings modal, and context menu keep their fixed dark reference look in every theme.
+- The navigation rail, bottom tab bar, queue drawer, and context menu keep their fixed dark reference look in every theme.
 
 ## Quick start
 
@@ -132,40 +185,56 @@ The launcher uses Python (`py` or `python`) when it is installed. If Python is m
 ## Install as an app
 
 1. Serve LocalKit over HTTPS or `localhost` and open it in a supported browser. On Windows, `start-localkit.bat` does this for you.
-2. Use the browser's install control (for example, the install icon in the address bar in Chrome or Edge) or **Settings → Install LocalKit** when the browser offers an install prompt.
+2. Use the browser's install control (for example, the install icon in the address bar in Chrome or Edge) or the **Install app** button in **Settings → General** when the browser offers an install prompt.
 3. On Android Chrome, choose **Install app** or **Add to Home screen**.
-4. After installation, launch LocalKit from the app icon. The shell is cached, so the workspace opens offline.
+4. After installation, launch LocalKit from the app icon. The shell, including the FFmpeg wrapper and both core JavaScript files, is cached, so the workspace opens offline.
 
-The app shell cache is versioned in `sw.js`. Its `SHELL_FILES` list names every file needed offline: the shell, styles, HTML partials, JavaScript modules, manifest, and icons. When you add, rename, or remove any of those files, update `SHELL_FILES` and bump `CACHE_NAME` so installed copies pick up the new files. Queue files and outputs are stored separately in IndexedDB.
+The app shell cache is versioned in `sw.js`. Its `SHELL_FILES` list names 84 files needed offline: the shell, styles, HTML partials, JavaScript modules, manifest, icons, FFmpeg wrapper, and both FFmpeg core JavaScript files. When you add, rename, or remove any of those files, update `SHELL_FILES` and bump `CACHE_NAME` so installed copies pick up the new files. The two FFmpeg wasm engines (`ffmpeg-core.wasm` about 37 MB and `hevc/ffmpeg-core.wasm` about 41 MB) are not pre-cached at install time; the service worker caches them on first use. That keeps first load small, but it means the default engine works offline only after one online audio/video job, and HEVC output works offline only after one online HEVC job. Image queue files and outputs are stored separately in IndexedDB.
 
 ## How to use
 
-1. Drag images onto the drop zone, or press **Choose images**.
-2. Pick an output format: **WebP**, **PNG**, or **JPG**. Use a quick preset chip if one fits.
-3. For WebP or JPG, set the quality slider. PNG shows **Lossless** and ignores the slider.
-4. Open the **Queue** drawer from the top bar to review files, search, inspect, or remove items.
-5. Press **Convert** on the Convert screen or inside the drawer.
-6. Download each finished file from its card, or use the card menu's **Download** action.
-7. Open the **Inspector** view to read codec, resolution, HDR, bitrate, and embedded tags.
-8. Save useful setups as presets in the **Presets** view. Delete a custom preset by holding its delete control.
+### Images
+
+1. Open **+ Open tools**, then pick **Convert Image**.
+2. Drag images onto the Convert drop zone, or press **Choose images**.
+3. Pick an output format: **WebP**, **PNG**, or **JPG**. Use a quick preset chip if one fits.
+4. For WebP or JPG, set the quality slider. PNG shows **Lossless** and ignores the slider.
+5. Open the **Queue** drawer from the top bar to review files, search, inspect, or remove items.
+6. Press **Convert** on the Convert Image screen or inside the drawer.
+7. Download each finished file from its card, or use the card menu's **Download** action. Finished files also show in **Library**.
+8. Use **Edit Metadata** or **Media info** in Tools to read codec, resolution, HDR, bitrate, and embedded tags.
+9. Manage presets under **Settings → General → Presets**. Delete a custom preset by holding its delete control.
+
+### Audio and video
+
+1. Open **+ Open tools** and pick an audio or video tool, such as **Convert Audio**, **Video to Audio**, **Video to Video**, or **Video to GIF**. The workspace opens with the matching task, format, and settings group.
+2. Drop or choose files. Add a CUE sheet with its FLAC or WAV source, or subtitle files for burning, in the same step or later.
+3. Wait for the skeletons to hand off to metadata and thumbnails. Check the card target and the estimated size.
+4. Open the collapsible **Format & task**, **Video**, **Audio**, **Sound polish**, and **Video tools** groups as needed. Only the relevant groups show. Pick a task: **Convert**, **Clip to GIF**, **Split by time**, or **Extract subtitles**.
+5. For Convert, choose an audio or video output format and set bitrate mode, bitrate, sample rate, channels, loudness, balance, equalizer, codec, video preset, crop, stabilize, or subtitle burn as needed.
+6. Press **Convert files** (or the task-specific button). The button becomes a live progress display; each card also shows its own progress. Cancel one job from its card if needed.
+7. Download each result from its card. For multi-part outputs such as CUE tracks or split segments, each part has its own download link. Finished outputs also show in **Library**.
+8. Use **Merge queued files (no re-encode)** in Video tools to join two or more queued media files in queue order.
+9. Review recent jobs under **History**. Finished jobs stay downloadable until you clear them or close the tab.
 
 ## Storage and privacy
 
-LocalKit has no backend and no analytics. It makes no requests to third-party services at runtime and loads no third-party fonts or scripts. Everything it needs is part of the app shell.
+LocalKit has no backend and no analytics. It makes no requests to third-party services at runtime and loads no third-party fonts or scripts. The FFmpeg files live in `vendor/ffmpeg/` in this repository.
 
 Data stored in the browser:
 
 | Storage | Key / database | Contents |
 | --- | --- | --- |
 | `localStorage` | `localkit-theme` | Selected theme |
-| `localStorage` | `localkit-settings-v1` | Format, quality, persistence toggle, auto-open toggle |
-| `localStorage` | `localkit-presets-v1` | Custom presets |
-| `localStorage` | `localkit-queue-open-v1` | Whether the queue drawer was open |
-| IndexedDB | `localkit-db` → `jobs` | Queued files and finished outputs, when **Keep queue after reload** is on |
-| Cache Storage | `localkit-shell-v0.3.0` | App shell files (HTML, CSS, partials, modules, icons) for offline use |
+| `localStorage` | `localkit-settings-v1` | Image format, quality, persistence toggle, auto-open toggle |
+| `localStorage` | `localkit-presets-v1` | Custom image presets |
+| `localStorage` | `localkit-queue-open-v1` | Whether the image queue drawer was open |
+| `localStorage` | `localkit-av-history-v1` | Last 8 AV history records: status, names, format label, output bytes, operation, time. No files or AV settings. |
+| IndexedDB | `localkit-db` → `jobs` | Queued images and finished image outputs, when **Keep queue after reload** is on |
+| Cache Storage | `localkit-shell-v0.4.0` | 77 shell files plus same-origin files cached on first use, including the FFmpeg wasm engines. Old `localkit-shell-*` caches are removed when a new one activates. |
 
-- **Settings → Clear local data** removes saved queue files, custom presets, and preferences, and resets the theme to Dark. It requires holding the reset control. Files already downloaded to your device are never touched.
-- Browser storage is best-effort. If IndexedDB is unavailable or quota is exceeded, the queue keeps working in memory and persistence is skipped. Large queues can reach browser or device storage limits.
+- **Settings → Local data → Clear local data** removes saved image queue files, custom presets, preferences, saved logs, the AV queue (including CUE tracks and selected subtitle files), AV history, and AV settings, and resets the theme to Dark. It requires holding the reset control for about 0.65 s and is disabled while an image or AV batch is running. Files already downloaded to your device are never touched.
+- Browser storage is best-effort. If IndexedDB is unavailable or quota is exceeded, the image queue keeps working in memory and persistence is skipped. Large queues and cached FFmpeg engines (about 78 MB total) count toward browser storage limits.
 - Nothing is uploaded, synced, or shared. Whatever is in the queue is only as private as the browser profile and device you use.
 
 ## Design system
@@ -175,7 +244,7 @@ LocalKit uses a strict grayscale palette:
 | Token | Color | Typical use |
 | --- | --- | --- |
 | App background | `#0B0B0B` | Dark page backdrop, inset drop zone, queue cards |
-| Card / rail / drawer / modal | `#1A1A1A` | Nav rail, bottom tab bar, cards, queue drawer, settings modal |
+| Card / rail / drawer | `#1A1A1A` | Nav rail, bottom tab bar, cards, queue drawer, Settings cards |
 | Surface | `#333333` | Inputs, tracks, inactive pills, badges, dividers |
 | Muted | `#6B6B6B` | Inactive nav items, borders, disabled states, secondary controls |
 | Secondary | `#D9D9D9` | Supporting text, hover fills |
@@ -184,23 +253,49 @@ LocalKit uses a strict grayscale palette:
 
 ### Navigation
 
-- **Desktop:** a left rail on `#1A1A1A`, with the Convert / Inspector / Presets / Settings items stacked vertically.
-- **Mobile:** a floating bottom tab bar on `#1A1A1A`, inset 8 px from the screen edges, with icon-and-label tabs.
-- The active item is a `#FFFFFF` pill with `#0B0B0B` icon and text. Inactive items are `#6B6B6B`.
+- **Desktop:** a left rail on `#1A1A1A` with the brand, three rows (Home, Library, Settings), a white **Open tools** button, and an “Every tool is free” note. The main column stays a constrained container so cards never stretch across the full workspace.
+- **Mobile:** a floating bottom pill bar on `#1A1A1A`, 300 px wide and centered near the bottom edge, with three icon-and-label tabs: Home, Library, and Settings. Scroll containers keep at least 96 px of bottom padding so content clears the bar.
+- The active item is a `#FFFFFF` pill with `#0B0B0B` icon and text. Inactive items are `#6B6B6B`. The pill slides between tabs with **Tab Pill Glide**.
+- **Top bar** — a rounded `#1A1A1A` bar (22 px radius on desktop, 20 px on mobile) holds the breadcrumb and the Queue pill, with both vertically centered. On mobile it stays sticky with the brand on the left.
+- **Hash routing and first paint** — each view has a hash (`#home`, `#tools`, `#convert`, `#library`, `#settings`, and so on). The router updates the hash on every view change, and boot reads it before the app module runs. All views ship hidden in the HTML, so a hard refresh shows only the requested view. No other view can bleed in on first load, and a refresh keeps the current view.
+- **Load errors** — a real failed partial fetch shows one dismissible card at the top of the workspace. The app no longer has a permanent footer error line.
 
-### Queue drawer and settings modal
+### Shell views (v0.5)
 
-- The queue drawer is a right-side `#1A1A1A` surface with stacked pill cards built from the layered `#0B0B0B → #1A1A1A → #333333 → #6B6B6B → #D9D9D9 → #FFFFFF` palette.
-- The settings modal uses a `#1A1A1A` surface, `#333333` dividers, and `#FFFFFF` toggle knobs.
+- **Home / Queue** — a centered seal badge (`#1A1A1A` fill, subtle `#333333` ring, white waveform icon) with **Nothing queued** and “Tap Open tools to convert audio or video.” when the queue is empty, plus a floating bottom-right **+ Open tools** pill. Once files are added, the queue card from the audio/video workspace moves here as the main list. On desktop the rail also has an **Open tools** button.
+- **Your tools** — opened by **+ Open tools**. A back icon and **Your tools** title lead a constrained bento grid in a fixed order. **Quick actions** (no header): wide **Convert Audio** hero, then **Video to Audio** and **Convert Image**. **Convert**: Video to Video, Video to GIF, PDF Toolkit, Document Converter, Office ↔ PDF. **Enhance**: Video compressor, Noise reduction, Equalizer, Stabilize video, Ringtone maker, Level volume, Trim & Remove Silence. **EXIF & Metadata**: Edit Metadata, EXIF Metadata Removal, Clean EXIF from folder, wide Media info. **Files & Utilities**: Batch Rename, Duplicate Finder, Checksum (SHA-256), Archive (Zip / 7z), OCR. That is 24 cards: 15 working tools and 9 placeholders with a small **Soon** pill. There are no Pro badges, locks, or upsell banners. On desktop the back icon beside **Your tools** is the only back control. On mobile the tab bar is hidden and the floating **‹ Tools** pill docks bottom-center above the safe area on a soft `#0B0B0B` gradient backdrop, with extra bottom padding so the last cards stay clear.
+- **Coming soon view** — every placeholder card opens one clean monochrome screen: a centered `#1A1A1A` circular badge with a `#333333` ring, a **Soon** pill (`#333333` fill, `#D9D9D9` text), the title (`PDF Toolkit — Coming soon`, and so on), one line of description, and a **‹ Back to tools** button. It has no inputs or fake controls, and its route (`#soon-<tool>`) survives a hard refresh. The **Edit Metadata**, EXIF, and folder-cleanup cards still open the read-only Metadata inspector or the Convert Image workspace; EXIF editing and removal are not built yet.
+- **Library** — a centered seal badge with **No converted files** and “Files you convert show up here.” when empty. Completed image and audio/video outputs appear as a list with format, size, source, and a **Download** pill while the tab stays open.
+- **Settings** — a grouped list: **Storage** (Save location), **General** (App language, Notifications, Battery optimization, Presets, Appearance, Keep queue after reload, Open queue after adding files, Install app when offered), **Troubleshooting** (Save logs to a file switch, Share logs), **About** (About LocalKit, Open-source licenses), and **Local data** (Clear local data). Chevron rows expand a short info panel or open a dialog. **Presets** is no longer in the main navigation; it opens as a sub-page of Settings.
+- **Sub-pages** — Audio/Video workspace, Convert Image, Metadata, and Presets each start with a back button. Workspace titles follow the chosen tool, for example **Convert Audio**, **Video to Video**, or **Video to GIF**.
+- **Collapsible AV groups** — the AV “Choose what to make” wall is replaced by native `<details>` groups: **Format & task**, **Video**, **Audio**, **Sound polish**, and **Video tools**. Each summary shows the current value (for example “H.264 · Medium” or “Loudness off · Flat”). **Format & task** stays open, and the matching group opens for the chosen tool. Irrelevant groups are hidden.
+
+### Audio / Video look
+
+- Main AV sections are rounded cards on `#0B0B0B`. Queue jobs are inset pill cards (`#0B0B0B` in Dark) inside the queue card, with metadata, target summary, progress, and actions.
+- The AV drop zone has a dashed `#6B6B6B` border and a `#D9D9D9` label in Dark.
+- AV pill selectors use `#333333` with `#D9D9D9` text when inactive, and `#FFFFFF` with `#0B0B0B` text when active. Disabled pills are dimmed.
+- Progress tracks use `#6B6B6B`; the progress fill is `#FFFFFF` on both job cards and the morphing main button. The button's converting state uses a `#1A1A1A` surface with white text so the bar stays readable.
+- The equalizer, loudness, and balance controls use the same pill-selector pattern. Text inputs and selects use rounded 14 px fields.
+- The finished CTA (**All N jobs done**, and **All N converted** in the image drawer) is a flat `#1A1A1A` status banner with no button outline, no shadow, and a default cursor.
+
+### Queue drawer and Settings view
+
+- The image queue drawer is a right-side `#1A1A1A` surface with stacked pill cards built from the layered `#0B0B0B → #1A1A1A → #333333 → #6B6B6B → #D9D9D9 → #FFFFFF` palette. The top-bar Queue counter counts both image jobs and audio/video queue items; when audio/video items exist, a short note in the drawer links to Home.
+- **Context-aware queue sheet** — the header has a **WORKSPACE** eyebrow, **Queue** with an inline count badge, a Search icon, and an X close button. The empty state centers a `#1A1A1A` circular icon badge, **Your queue is empty**, dynamic copy, and a white pill CTA. Copy follows the active tool: Audio/Video gives “Add audio or video from the Convert screen.” / “Convert audio or video to get started.”; Images gives “Add images from the Convert screen.” / “Convert images to get started.”; the PDF Toolkit gives “Add PDFs from the PDF Toolkit.” / “Process PDFs to get started.”; other placeholders name their own tool. A genuinely mixed queue uses the neutral line “Files will appear here, even while you visit other sections.” and a **Go to active tool** action. The empty-state CTA and footer pill route to the active tool (Audio/Video workspace, Convert Image, or the placeholder screen). The footer shows **Add files to start.**, a shield icon with **Stays on this device.**, and the primary pill, which is disabled in flat `#333333` when the queue is empty and active when items exist. With image items in an Image context the pill runs the real image conversion (**Convert N images**, **Converting…**, **All N converted** as a flat banner).
+- Settings is a full view with grouped rounded cards on `#1A1A1A`, icon tiles in `#333333`, `#333333` dividers, and `#FFFFFF` toggle knobs. On desktop it is a centered 760 px column.
 
 ### Micro-interactions
 
 - **Tab Pill Glide** — the active-tab pill slides with a 200 ms spring-like transform. Only the pill moves; labels change color with it.
-- **Search Expand** — the queue search opens inline when clicked or focused, closes on blur, and never auto-expands on load.
-- **Origin-Aware Context Menu** — a card menu opens from its `…` trigger, with transform origin at the matching edge, and stays inside the viewport. It closes on an outside pointer press, `Escape`, scroll, or resize. It opens on click only, not on hover, and has no hover chains.
-- **Skeleton Handoff** — skeleton placeholders appear only for real asynchronous work: thumbnails while an image loads, metadata while headers are being read, and two static skeleton cards while a saved queue is being restored. They hand off to real content once it exists. Skeletons use static gradients, not looping shimmer animations.
+- **Search Expand** — the image queue search opens inline when clicked or focused, closes on blur, and never auto-expands on load.
+- **Origin-Aware Context Menu** — an image card menu opens from its `…` trigger, with transform origin at the matching edge, and stays inside the viewport. It closes on an outside pointer press, `Escape`, scroll, or resize. It opens on click only, not on hover, and has no hover chains.
+- **Skeleton Handoff** — static skeleton placeholders appear only for real asynchronous work: image thumbnails and metadata, AV metadata and video thumbnails, and restored image queue cards. They hand off to real content once it exists. Skeletons use static gradients, not looping shimmer animations.
+- **Button → Progress** — the primary AV CTA morphs in place into a progress display with the active job name, a live percentage, and a progress bar. Only real FFmpeg progress events drive it. It reverts to the idle button when the batch completes, or to the Retry state when the active job is cancelled. It is not a timer and does not show fake progress.
+- **Magnetic Button** — the same AV CTA pulls toward the pointer on desktop hover with a fine pointer. Pull is clamped to at most 6 px (the render cap measures about 5.99 px after rounding). It resets on pointer leave, blur, cancel, disable, touch input, or reduced-motion preference.
+- **Velocity Tilt** — queued AV job cards tilt around the X axis during a mouse drag on a card or during page scroll velocity. The cap is ±2.5° and the card settles back to 0° about 90 ms after movement stops. Touch drags and reduced-motion preference do not tilt.
 
-Motion stays within roughly 150–300 ms and uses a spring-like easing curve. Each control has one primary micro-interaction. Hold-to-confirm is used only for destructive actions: clearing the queue, deleting a custom preset, and clearing local data.
+Motion stays within roughly 90–300 ms and uses a spring-like easing curve. Hold-to-confirm is used only for destructive actions: clearing the AV queue, clearing the image queue, deleting a custom preset, and clearing local data. Clearing AV history and finished cards use direct buttons.
 
 ## Project structure
 
@@ -213,21 +308,27 @@ LocalKit/
 │   ├── topbar.html
 │   ├── bottom-nav.html
 │   ├── drawer.html
-│   ├── settings.html
 │   ├── overlays.html
 │   ├── components/
 │   │   ├── nav-items.html      # Shared by desktop rail and mobile bottom bar
-│   │   └── convert-button.html # Shared by Convert view and drawer footer
+│   │   └── convert-button.html # Primary Convert button on the Convert Image view
 │   └── views/
+│       ├── home.html           # Home / Queue with empty state and + Open tools pill
+│       ├── tools.html          # Your tools bento directory (24 cards)
+│       ├── soon.html           # Shared Coming soon placeholder view
+│       ├── av.html             # Audio / Video workspace with collapsible groups
+│       ├── library.html        # Library empty state and converted files list
+│       ├── settings.html       # Grouped Settings view with Presets row
 │       ├── convert.html
 │       ├── inspector.html
 │       └── presets.html
 ├── styles/
-│   ├── index.css               # Imports the modules in order
 │   ├── tokens.css
 │   ├── base.css
 │   ├── shell.css
 │   ├── convert.css
+│   ├── av.css                  # AV layout, pills, progress, CTA morph, responsive rules
+│   ├── views.css               # Home, Tools bento, Library, Settings list, AV groups
 │   ├── inspector.css
 │   ├── presets.css
 │   ├── drawer.css
@@ -237,17 +338,32 @@ LocalKit/
 │   ├── boot.js                 # Fetches partials, inserts them, then imports main.js
 │   ├── main.js                 # Boot, shared renderAll, events, persistence wiring
 │   ├── config.js
+│   ├── placeholders.js         # Coming soon tool titles, blurbs, icons, queue groups
 │   ├── state.js
 │   ├── dom.js
 │   ├── storage.js
 │   ├── pwa.js
 │   ├── features/
 │   │   ├── converter.js
+│   │   ├── av.js               # AV controls, collapsible groups, queue cards, CTA, history UI
+│   │   ├── library.js          # Completed outputs list
+│   │   ├── logs.js             # In-tab event log and log file export
+│   │   ├── tools.js            # Tool card routing
 │   │   ├── inspector.js
 │   │   ├── presets.js
+│   │   ├── queue-context.js    # Active-tool copy, labels, and routes for the queue sheet
 │   │   ├── queue.js
 │   │   ├── queue-view.js
 │   │   └── settings.js
+│   ├── av/
+│   │   ├── formats.js          # Formats, presets, options, limits, defaults
+│   │   ├── cue.js              # CUE parser
+│   │   ├── probe.js            # FFmpeg probe-log metadata parser
+│   │   ├── thumb.js            # Browser fallback probe and video thumbnail capture
+│   │   ├── command.js          # FFmpeg argument and spec builder, size estimate
+│   │   ├── engine.js           # Lazy dual-core FFmpeg manager
+│   │   ├── state.js            # AV state and localStorage history
+│   │   └── runner.js           # Intake, CUE pairing, probing, queue execution
 │   ├── image/
 │   │   ├── convert.js
 │   │   ├── metadata.js
@@ -262,9 +378,20 @@ LocalKit/
 │       ├── context-menu.js
 │       ├── drawer.js
 │       ├── hold.js
+│       ├── magnetic.js         # AV CTA magnetic pull
 │       ├── navigation.js
+│       ├── prepaint.js         # Hash-based initial view before main.js
 │       ├── theme.js
+│       ├── tilt.js             # Queued AV card velocity tilt
 │       └── toast.js
+├── vendor/
+│   └── ffmpeg/                 # Bundled FFmpeg wrapper, cores, licenses, README
+│       ├── index.js, classes.js, const.js, errors.js, types.js, utils.js, worker.js
+│       ├── ffmpeg-core.js, ffmpeg-core.wasm          # Default core (H.264, AV1, VP9, audio)
+│       ├── hevc/ffmpeg-core.js, hevc/ffmpeg-core.wasm # HEVC core (libx265)
+│       ├── LICENSE-ffmpeg-wrapper.txt, LICENSE-av-converter.txt
+│       ├── patches/
+│       └── README.md            # Provenance, licenses, caching notes
 ├── sw.js                       # Service worker: explicit SHELL_FILES cache list
 ├── start-localkit.bat          # Windows launcher: starts the local server and opens the browser
 ├── manifest.webmanifest        # Installable app metadata and icons
@@ -277,40 +404,41 @@ LocalKit/
 └── .gitignore
 ```
 
-There is no framework, bundler, or runtime dependency. HTML partials are plain fragments fetched by `js/boot.js` and inserted into `<template data-include>` slots. Styles are native CSS `@import` modules. Scripts are native ES modules loaded without a build step. Each file stays small and focused, and the service worker caches the complete file list.
+There is no framework, bundler, or runtime dependency. HTML partials are plain fragments fetched by `js/boot.js` and inserted into `<template data-include>` slots. Styles are native CSS files linked in cascade order. Scripts are native ES modules loaded without a build step. FFmpeg is vendored locally under `vendor/ffmpeg/`; see [vendor/ffmpeg/README.md](vendor/ffmpeg/README.md) for provenance and licenses.
 
 ## Browser support
 
-Built and tested in current desktop Chrome, including a mobile-sized touch viewport.
+Built and tested in current desktop Chrome, including an emulated mobile touch viewport. Audio and video features were tested in Chrome only.
 
 Requirements:
 
 - HTTP(S) serving (not `file://`) for fetched HTML partials and native ES modules
 - Native ES modules and `fetch`
-- `createImageBitmap` (with an `<img>` fallback for decoding)
-- Canvas 2D and `canvas.toBlob` with WebP, PNG, and JPEG output
-- Optional: service workers, `caches`, IndexedDB, and `beforeinstallprompt` for offline installation and queue persistence
+- `createImageBitmap` (with an `<img>` fallback for decoding) and Canvas 2D for images
+- WebAssembly and Web Workers for audio/video
+- Optional: service workers, `caches`, IndexedDB, and `beforeinstallprompt` for offline installation, queue persistence, and history
 
-If a browser cannot encode the selected format, LocalKit marks that file as failed and suggests another format. If a browser does not support IndexedDB, the queue still works for the current tab and the persistence setting explains that storage is unavailable.
+If a browser cannot encode the selected image format, LocalKit marks that file as failed and suggests another format. If IndexedDB is unavailable, the image queue still works for the current tab and the persistence setting explains that storage is unavailable.
 
 ## Known limits and not-yet-verified areas
 
 - **PWA only, no native installers** — no Electron, Tauri, or Android wrapper exists. Installation depends on the browser's PWA support.
-- **Background work is page-bound** — conversion continues across app views while the page stays open. It does not continue after the tab or app window is closed, nor while the browser or operating system suspends it.
-- **Animated inputs** — animated GIF and WebP report animation metadata and bitrate, but conversion exports the first frame only. Animated WebP output is not produced.
-- **Transparency** — kept in WebP and PNG; transparent areas become white in JPG.
-- **Metadata is read-only and header-based** — LocalKit does not edit metadata. Some files omit fields or use variants that the header readers do not parse; the Inspector then shows `—` or `Unknown`.
-- **HDR is an indication** — it comes from header color-transfer fields where present, not from pixel analysis or display profiling.
-- **AVIF decoding** depends on the browser version.
-- **Downloads** use temporary browser blob links. Actual saving follows the browser's download settings; the automated checks verified the generated download links and filenames, not files written to disk.
-- **Tested scope** — 53 automated checks in headless Chrome covered the desktop layout at 1440 × 1000 and a 390 × 844 touch viewport: partial insertion and shared components, style and module loading, service-worker pre-cache of all 55 shell files, themes, navigation, drawer, search, context menu, presets, metadata parsing with PNG/JPEG-EXIF/GIF/BMP fixtures, conversion, error handling, reload persistence, offline reload through the service worker, and reset. Firefox, Safari, physical Android devices, real OS-level app installation, the native install prompt, and screen-reader navigation were not tested.
-- **Storage quota** — large queues or many large outputs may exceed browser storage limits; persistence is skipped if the browser refuses the write.
+- **Background work is page-bound** — image and AV batches continue across app views while the page stays open. They do not continue after the tab or app window is closed, nor while the browser or operating system suspends it. AV queue jobs and outputs are not persisted across reloads; only AV history text is kept.
+- **Memory and speed** — AV inputs up to 300 MB each are read into memory, and outputs are held as blob links in the tab. Large or long videos can exceed device memory or take a long time. FFmpeg runs single-threaded in WebAssembly and is much slower than a desktop FFmpeg build, especially for AV1 and HEVC. FFmpeg profiles are swapped by terminating and reloading the worker; cached files make reloads faster, but the first job on each profile has extra startup cost.
+- **FFmpeg engines and licenses** — the default core handles H.264, AV1, VP9, and all audio outputs and has no `libx265`. HEVC uses a second core from Project516/ffmpeg.wasm (FFmpeg n9.1, libx265) under AGPL-3.0-or-later. It is loaded only for HEVC jobs. See `vendor/ffmpeg/README.md`, `LICENSE-av-converter.txt`, `LICENSE-ffmpeg-wrapper.txt`, and `hevc/LICENSE`/`hevc/NOTICE`. The repository itself has no overall license yet; redistributors must keep those notices and meet the AGPL source obligations for the HEVC core.
+- **Encoder differences** — MP3 CBR/VBR/ABR use LAME's native modes. Native AAC uses VBR via `-q:a` and `-b:a` for both CBR and ABR because it has no separate CBR/ABR switch in this build. Vorbis supports VBR and ABR only; WMA is CBR only. MP3, Opus, and WMA cap at 48 kHz in the UI. Auto sample rate plus loudness normalization can produce 192 kHz output (for example, FLAC). Channel counts are set with FFmpeg `-ac`; 5.1 from stereo is an upmix.
+- **Video tool limits** — Copy preset cannot crop, stabilize, or burn subtitles. Merge requires compatible inputs (same codec and stream parameters) and does not fix mismatches. Split by time is stream copy, so cuts land on keyframes and the selected output format is ignored. GIF ignores the format selector and audio settings. Burned subtitles use FFmpeg's default subtitle styling and only a selected external file; extraction returns the first embedded subtitle stream as SRT.
+- **HDR limits** — HDR tags are read from probe log text and are best-effort. Copy and Merge preserve HDR10, HLG, and any HDR10+ dynamic metadata because the video stream is untouched. HEVC, AV1, and VP9 re-encodes preserve static HDR color tags and use 10-bit pixel format, but HDR10+ dynamic metadata on re-encode is not guaranteed, mastering-display side data is not extracted, and Dolby Vision is not specially handled.
+- **Image conversion limits (unchanged)** — animated GIF and WebP report animation metadata and bitrate, but image conversion exports the first frame only. Transparency is kept in WebP and PNG; transparent areas become white in JPG. Metadata is read-only and header-based; some files omit fields or use variants that the header readers do not parse. The Inspector's HDR label is a header indication, not pixel analysis. AVIF decoding depends on the browser version.
+- **AV history** — stores only the last 8 records as text in `localStorage`. It is not a log of files, and AV settings and queued files are not persisted there.
+- **Downloads** — use temporary browser blob links. Actual saving follows the browser's download settings. The automated checks verified generated download links, filenames, and blob bytes, not files written through the browser's save dialog.
+- **Tested scope for this version** — headless Chrome checks at 1440 × 900 and an emulated 390 × 844 touch viewport, using real generated media files and host `ffprobe` 9.1 to validate downloaded blob bytes, covered: three-tab navigation (Home, Library, Settings) on a desktop rail and a mobile pill bar; hard-refresh first paint on Home, Tools, Convert Image, Library, and Settings; a blocked-partial load error card that dismisses cleanly; 24 tool cards in the master order (15 working, 9 Coming soon placeholders) with no Pro text or locks; placeholder Coming soon routes that survive refresh; context-aware queue sheet copy for Audio/Video, Image, PDF, and mixed queues with a disabled or active footer action; the Tools mobile dock and pill clearance; real audio, video, and image conversions; image queue drawer counter and conversion; Library list of converted images; rounded top bar metrics; and AV view rendering; AV pill colors; format, mode, sample-rate, channel, loudness, balance, and EQ controls; lossless FLAC state; codec restrictions (WebM only AV1/VP9); task panels; estimates; skeleton-to-metadata/thumbnail handoff; CUE pairing and splitting for FLAC and WAV; all 14 output formats (17 format/option cases) including H.264 in MP4/MKV/MOV, HEVC, AV1 and VP9 in WebM, MP3 CBR/VBR/ABR, AAC VBR, OGG, Opus CBR, WMA with loudness, FLAC with loudness/EQ/balance, WAV at 96 kHz mono, ALAC, AIFF, and 5.1 M4A; custom bitrate, max height, crop, and stabilize; Clip to GIF; Split by time (4 parts); subtitle extract and burn; merge with stream copy; cancel/retry with CTA revert; real FFmpeg progress with intermediate percentages; history persistence and clearing; Settings reset disabled during processing and clearing AV queue/history; an image PNG→WebP conversion smoke test; magnetic pull (max rendered 5.99 px, disabled and touch off); drag tilt and touch/reduced-motion suppression; mobile layout with no horizontal overflow; service worker cache of 89 shell files; offline reload with history and an offline MP3 conversion using cached wasm; and HDR10/HLG detection, Copy preservation, and HEVC/AV1 10-bit re-encode tags. Not tested: Firefox, Safari, physical Android devices, screen readers, HDR10+ dynamic-metadata fixtures, Dolby Vision fixtures, all image Inspector/preset/IndexedDB persistence paths again after this integration (only an image conversion and local-data reset were re-checked), native install prompts, OS-level app installation, or browser save dialogs. Extreme queue limits (24 files/60 jobs/300 MB boundaries) were enforced in code but not all boundary cases were exercised.
 - **Windows launcher** — `start-localkit.bat` was checked on Windows with Python 3.14: it served `index.html`, a partial, and a module over HTTP with status 200, released the test port when stopped, and reused an existing LocalKit server on port 8080. The Node.js fallback, busy-port fallback, and automatic browser opening were not tested.
 
 ## Contributing
 
-Issues and pull requests are welcome. Keep the app dependency-free unless a dependency clearly earns its place, preserve the local-only privacy model, and keep the grayscale design system and fixed dark nav/drawer/modal surfaces intact.
+Issues and pull requests are welcome. Keep the app dependency-free unless a dependency clearly earns its place, preserve the local-only privacy model, keep the grayscale design system and fixed dark nav/drawer/modal surfaces intact, and preserve third-party license files when changing bundled FFmpeg files.
 
 ## License
 
-No license has been added yet.
+No license has been added yet for the LocalKit project itself. Bundled FFmpeg components keep their own licenses: see [vendor/ffmpeg/README.md](vendor/ffmpeg/README.md). In particular, the HEVC core is AGPL-3.0-or-later, and the FFmpeg core binary is GPL-2.0-or-later.

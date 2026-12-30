@@ -19,6 +19,7 @@
   </header>
 
   <div class="drawer-body" id="drawerBody">
+    <p class="drawer-av-note" id="drawerAvNote" hidden></p>
     <p class="drawer-search-note" id="drawerSearchNote" hidden></p>
     <div class="queue-list" id="queueList"></div>
 
@@ -27,8 +28,9 @@
         <svg class="icon"><use href="#icon-layers"></use></svg>
       </span>
       <p class="empty-title">Your queue is empty</p>
-      <p class="empty-copy">Add images from the Convert screen. They will wait here, even while you visit other sections.</p>
-      <button type="button" class="btn btn--soft btn--small" id="drawerAddBtn">Go to Convert</button>
+      <p class="empty-copy" id="drawerEmptyCopy">Add audio or video from the Convert screen.</p>
+      <p class="empty-hint" id="drawerEmptyHint">Convert audio or video to get started.</p>
+      <button type="button" class="btn btn--primary drawer-cta" id="drawerAddBtn">Go to Convert</button>
     </div>
 
     <div class="drawer-empty" id="drawerSearchEmpty" hidden>
@@ -43,7 +45,7 @@
 
   <footer class="drawer-foot">
     <div class="drawer-foot-copy">
-      <p class="drawer-note" id="drawerNote" role="status" aria-live="polite">Add images to start.</p>
+      <p class="drawer-note" id="drawerNote" role="status" aria-live="polite">Add files to start.</p>
       <div class="drawer-foot-meta">
         <p class="drawer-privacy">
           <svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg>
@@ -55,6 +57,11 @@
         </button>
       </div>
     </div>
-    <template data-include="partials/components/convert-button.html"></template>
+    <button type="button" class="btn btn--primary btn--convert drawer-action" id="drawerActionBtn" disabled aria-disabled="true">
+      <span class="btn-label">
+        <svg class="icon btn-icon" aria-hidden="true"><use id="drawerActionIcon" href="#icon-arrow-right"></use></svg>
+        <span id="drawerActionLabel">Go to Convert</span>
+      </span>
+    </button>
   </footer>
 </aside>

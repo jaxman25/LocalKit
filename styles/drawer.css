@@ -192,6 +192,24 @@
   line-height: 1.45;
 }
 
+.drawer-av-note {
+  padding: 9px 12px;
+  border: 1px solid #333333;
+  border-radius: 16px;
+  background: #333333;
+  color: #FFFFFF;
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.drawer-av-note .text-btn {
+  display: inline;
+  padding: 0;
+  color: #FFFFFF;
+  font-size: inherit;
+  vertical-align: baseline;
+}
+
 .queue-list {
   display: flex;
   flex-direction: column;
@@ -418,49 +436,62 @@
 
 .drawer-empty {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin-top: 2px;
-  padding: 34px 20px;
-  border: 1px dashed #333333;
-  border-radius: 24px;
-  background: #0B0B0B;
+  padding: 40px 24px;
   text-align: center;
 }
 
 .drawer-empty .empty-icon {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  margin-bottom: 4px;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 6px;
+  border: 1px solid #333333;
   border-radius: 50%;
-  background: #333333;
+  background: #1A1A1A;
   color: #FFFFFF;
 }
 
 .drawer-empty .empty-icon .icon {
-  width: 21px;
-  height: 21px;
+  width: 26px;
+  height: 26px;
 }
 
 .drawer-empty .empty-title {
   color: #FFFFFF;
-  font-size: 0.94rem;
+  font-size: 1.05rem;
   font-weight: 650;
+  letter-spacing: -0.01em;
 }
 
 .drawer-empty .empty-copy {
-  max-width: 31ch;
+  max-width: 32ch;
   color: #D9D9D9;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   line-height: 1.5;
 }
 
+.drawer-empty .empty-hint {
+  max-width: 32ch;
+  color: #D9D9D9;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  opacity: 0.78;
+}
+
 .drawer-empty .btn {
-  margin-top: 8px;
+  margin-top: 10px;
+}
+
+.drawer-empty .drawer-cta {
+  min-height: 46px;
+  padding: 0 26px;
+  font-size: 0.86rem;
 }
 
 .drawer-foot {
@@ -519,4 +550,11 @@
   width: 100%;
   min-width: 0;
   min-height: 50px;
+}
+
+/* Disabled state uses flat colors (no opacity layer), so the pill stays strictly monochrome. */
+.drawer-foot .drawer-action:disabled {
+  background: #333333;
+  color: #D9D9D9;
+  opacity: 1;
 }

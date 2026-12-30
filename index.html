@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="LocalKit is a private, offline image workspace. Convert images, save presets, and inspect metadata without uploading files.">
+  <meta name="description" content="LocalKit is a free, private workspace for images, audio, and video. Convert media, split CUE albums, and inspect files without uploading anything.">
   <meta name="theme-color" content="#0B0B0B" id="metaThemeColor">
-  <title>LocalKit — Private image workspace</title>
+  <title>LocalKit — Private image, audio &amp; video workspace</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23FFFFFF'/%3E%3Crect x='7' y='7' width='8' height='8' rx='2' fill='%230B0B0B'/%3E%3Ccircle cx='21' cy='11' r='4' fill='%230B0B0B'/%3E%3Ccircle cx='11' cy='21' r='4' fill='%230B0B0B'/%3E%3Cpath d='M18 21h7M21.5 17.5v7' stroke='%230B0B0B' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -17,9 +17,33 @@
       }
     } catch (error) {}
   </script>
-  <link rel="stylesheet" href="styles/index.css">
+  <script>
+    /* Retry a stylesheet when a simple local server drops the first request. */
+    window.addEventListener('error', function (event) {
+      var el = event.target;
+      if (!el || el.tagName !== 'LINK' || el.rel !== 'stylesheet') return;
+      var tries = Number(el.dataset.retries || 0);
+      if (tries >= 3) return;
+      var next = document.createElement('link');
+      next.rel = 'stylesheet';
+      next.href = el.getAttribute('href').split('?')[0] + '?retry=' + (tries + 1);
+      next.dataset.retries = String(tries + 1);
+      el.replaceWith(next);
+    }, true);
+  </script>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/shell.css">
+  <link rel="stylesheet" href="styles/convert.css">
+  <link rel="stylesheet" href="styles/av.css">
+  <link rel="stylesheet" href="styles/views.css">
+  <link rel="stylesheet" href="styles/inspector.css">
+  <link rel="stylesheet" href="styles/presets.css">
+  <link rel="stylesheet" href="styles/drawer.css">
+  <link rel="stylesheet" href="styles/overlays.css">
+  <link rel="stylesheet" href="styles/responsive.css">
 </head>
-<body>
+<body data-view="home">
   <!-- HTML partials are inserted here by js/boot.js before the app starts. -->
   <template data-include="partials/icons.html"></template>
 
@@ -30,9 +54,15 @@
       <template data-include="partials/topbar.html"></template>
 
       <main class="views">
-        <template data-include="partials/views/convert.html"></template>
-        <template data-include="partials/views/inspector.html"></template>
+        <template data-include="partials/views/home.html"></template>
+        <template data-include="partials/views/tools.html"></template>
+        <template data-include="partials/views/soon.html"></template>
+        <template data-include="partials/views/av.html"></template>
+        <template data-include="partials/views/library.html"></template>
+        <template data-include="partials/views/settings.html"></template>
         <template data-include="partials/views/presets.html"></template>
+        <template data-include="partials/views/inspector.html"></template>
+        <template data-include="partials/views/convert.html"></template>
       </main>
 
       <template data-include="partials/bottom-nav.html"></template>
@@ -41,10 +71,8 @@
 
   <template data-include="partials/drawer.html"></template>
   <template data-include="partials/overlays.html"></template>
-  <template data-include="partials/settings.html"></template>
 
   <noscript><p class="boot-error">LocalKit needs JavaScript to run.</p></noscript>
-  <p class="boot-error" id="bootError" role="alert" hidden></p>
 
   <script type="module" src="js/boot.js"></script>
 </body>

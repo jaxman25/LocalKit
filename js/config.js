@@ -9,7 +9,8 @@ export const STORAGE = {
   theme: 'localkit-theme',
   settings: 'localkit-settings-v1',
   presets: 'localkit-presets-v1',
-  drawer: 'localkit-queue-open-v1'
+  drawer: 'localkit-queue-open-v1',
+  logs: 'localkit-logs-v1'
 };
 export const DB_NAME = 'localkit-db';
 export const DB_VERSION = 1;
@@ -39,9 +40,30 @@ export const FORMATS = {
 
 export const THEME_ORDER = ['dark', 'light', 'amoled'];
 export const THEME_COLORS = { dark: '#0B0B0B', light: '#D9D9D9', amoled: '#000000' };
-export const TAB_ORDER = ['convert', 'inspector', 'presets', 'settings'];
-export const VIEW_TITLES = { convert: 'Convert', inspector: 'Inspector', presets: 'Presets' };
-export const VIEWS = ['convert', 'inspector', 'presets'];
+export const TAB_ORDER = ['home', 'library', 'settings'];
+export const TAB_PARENT = {
+  home: 'home',
+  library: 'library',
+  settings: 'settings',
+  tools: 'home',
+  av: 'home',
+  inspector: 'home',
+  convert: 'home',
+  presets: 'settings',
+  soon: 'home'
+};
+export const VIEW_TITLES = {
+  home: 'Home',
+  tools: 'Your tools',
+  av: 'Audio / Video',
+  library: 'Library',
+  settings: 'Settings',
+  presets: 'Presets',
+  inspector: 'Metadata',
+  convert: 'Convert image',
+  soon: 'Coming soon'
+};
+export const VIEWS = ['home', 'tools', 'av', 'library', 'settings', 'presets', 'inspector', 'convert', 'soon'];
 
 export const MIME_LABELS = {
   'image/png': 'PNG',
@@ -61,6 +83,7 @@ export const SUPPORTED_EXT = new Set(Object.keys(EXT_LABELS));
 export const DEFAULT_SETTINGS = {
   persistQueue: true,
   autoOpenQueue: true,
+  saveLogs: false,
   format: 'image/webp',
   quality: 90
 };

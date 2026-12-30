@@ -1,0 +1,20 @@
+<section class="view home-view" data-view="home" id="view-home" hidden aria-labelledby="homeTitle">
+  <div class="home-empty" id="homeEmpty">
+    <span class="empty-badge empty-badge--home" aria-hidden="true">
+      <svg class="empty-badge-seal"><use href="#icon-seal"></use></svg>
+      <svg class="icon empty-badge-icon"><use href="#icon-wave"></use></svg>
+    </span>
+    <h1 id="homeTitle" class="home-empty-title">Nothing queued</h1>
+    <p class="home-empty-sub">Tap Open tools to convert audio or video.</p>
+  </div>
+
+  <!-- The audio/video queue card is mounted here when files are in the queue. -->
+  <div class="home-queue-mount" id="homeQueueMount"></div>
+
+  <button type="button" class="open-tools-pill" id="openToolsPill" data-view-link="tools">
+    <span class="open-tools-plus" aria-hidden="true">
+      <svg class="icon"><use href="#icon-plus"></use></svg>
+    </span>
+    <span>Open tools</span>
+  </button>
+</section>

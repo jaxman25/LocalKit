@@ -1,5 +1,5 @@
 <aside class="rail" aria-label="LocalKit navigation">
-  <a class="brand rail-brand" href="#" data-view-link="convert" aria-label="LocalKit home">
+  <a class="brand rail-brand" href="#" data-view-link="home" aria-label="LocalKit home">
     <span class="brand-mark" aria-hidden="true">
       <svg class="icon"><use href="#icon-logo"></use></svg>
     </span>
@@ -14,16 +14,21 @@
     <template data-include="partials/components/nav-items.html"></template>
   </nav>
 
+  <button type="button" class="btn btn--primary rail-open-btn" data-view-link="tools">
+    <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+    Open tools
+  </button>
+
   <div class="rail-free">
     <span class="free-pill">
       <svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>
       Free forever
     </span>
-    <p>Offline processing, no telemetry, no limits, and no Pro tier.</p>
+    <p>Every tool is free. No Pro tier, no locks, and no upsell.</p>
   </div>
 
   <div class="rail-foot">
     <span>LocalKit</span>
-    <span>Shell v0.2</span>
+    <span>Shell v0.6</span>
   </div>
 </aside>

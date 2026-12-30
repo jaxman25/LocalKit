@@ -2,7 +2,58 @@
 
 import { FORMATS } from '../config.js';
 import { state } from '../state.js';
+import { av } from '../av/state.js';
 import { dom, icon, formatBytes, sourceLabel, plural, statusLabel, statusPill, setDimsContent, makeThumb } from '../dom.js';
+import { activeToolContext, MIXED_COPY } from './queue-context.js';
+
+function avVisibleCount() {
+  return av.jobs.filter((job) => !job.hidden).length + av.pendingCues.length;
+}
+
+/* Top bar trigger, drawer badge, and the drawer note for audio/video items. */
+function refreshQueueCounts() {
+  if (!dom.triggerCount) return;
+  const imageCount = state.order.length;
+  const avCount = avVisibleCount();
+  const total = imageCount + avCount;
+
+  dom.drawerCount.textContent = String(total);
+  dom.triggerCount.textContent = String(total);
+
+  if (dom.drawerAvNote) {
+    if (avCount > 0) {
+      dom.drawerAvNote.hidden = false;
+      const link = document.createElement('button');
+      link.type = 'button';
+      link.className = 'text-btn';
+      link.dataset.viewLink = 'home';
+      link.textContent = 'Open Home';
+      dom.drawerAvNote.replaceChildren(
+        document.createTextNode(`${plural(avCount, 'audio/video item', 'audio/video items')} in the Home queue. `),
+        link
+      );
+    } else {
+      dom.drawerAvNote.hidden = true;
+      dom.drawerAvNote.replaceChildren();
+    }
+  }
+
+  const busyImage = Boolean(state.converting && state.run);
+  const busyAv = Boolean(av.processing);
+  dom.queueTrigger.classList.toggle('is-busy', busyImage || busyAv);
+
+  let label = `Open queue, ${plural(total, 'item', 'items')}`;
+  if (busyImage) label = `Open queue, converting ${Math.min(state.run.finished + 1, state.run.total)} of ${state.run.total}`;
+  else if (busyAv) label = `Open queue, converting audio/video ${Math.min(av.runFinished + 1, Math.max(av.runTotal, 1))} of ${Math.max(av.runTotal, 1)}`;
+  dom.queueTrigger.setAttribute('aria-label', label);
+
+  let progress = 0;
+  if (busyImage) progress = (state.run.finished / state.run.total) * 100;
+  else if (busyAv && av.runTotal) progress = (av.runFinished / av.runTotal) * 100;
+  dom.triggerProgressFill.style.width = `${progress}%`;
+
+  updateDrawerFooter();
+}
 
 function sizeChangeNote(sourceSize, outputSize) {
   if (!sourceSize) return 'same size';
@@ -139,9 +190,6 @@ function updateQueueViews() {
   const errorCount = jobs.filter((job) => job.status === 'error').length;
   const pendingCount = jobs.filter((job) => job.status === 'queued' || job.status === 'error').length;
 
-  dom.drawerCount.textContent = String(count);
-  dom.triggerCount.textContent = String(count);
-
   const fragment = document.createDocumentFragment();
   if (state.restoring) {
     fragment.append(buildSkeletonCard(), buildSkeletonCard());
@@ -154,24 +202,15 @@ function updateQueueViews() {
   dom.clearQueueBtn.hidden = count === 0;
   dom.clearQueueBtn.disabled = state.converting;
 
-  dom.queueTrigger.classList.toggle('is-busy', Boolean(state.converting && state.run));
-  dom.queueTrigger.setAttribute(
-    'aria-label',
-    state.converting && state.run
-      ? `Open queue, converting ${Math.min(state.run.finished + 1, state.run.total)} of ${state.run.total}`
-      : `Open queue, ${plural(count, 'file', 'files')}`
-  );
-  dom.triggerProgressFill.style.width = state.converting && state.run
-    ? `${(state.run.finished / state.run.total) * 100}%`
-    : '0%';
-
+  refreshQueueCounts();
   updateConvertButtons({ count, doneCount, errorCount, pendingCount });
 }
 
 function applySearchFilter() {
   const query = state.searchQuery.trim().toLowerCase();
   const cards = Array.from(dom.queueList.querySelectorAll('.q-card[data-card-id]'));
-  const total = state.order.length;
+  const imageTotal = state.order.length;
+  const hasAny = imageTotal + avVisibleCount() > 0;
   let visible = 0;
 
   cards.forEach((card) => {
@@ -182,14 +221,15 @@ function applySearchFilter() {
   });
 
   const restoring = state.restoring;
-  const listEmpty = !restoring && total === 0;
-  const searchEmpty = !restoring && total > 0 && Boolean(query) && visible === 0;
-  dom.queueList.hidden = restoring ? false : (listEmpty || searchEmpty);
+  /* The empty state only shows when neither the image queue nor the AV queue has items. */
+  const listEmpty = !restoring && !hasAny;
+  const searchEmpty = !restoring && Boolean(query) && visible === 0 && imageTotal > 0 && (imageTotal > 0 || !hasAny);
+  dom.queueList.hidden = restoring ? false : (listEmpty || visible === 0);
   dom.drawerEmpty.hidden = !listEmpty;
   dom.drawerSearchEmpty.hidden = !searchEmpty;
-  dom.drawerSearchNote.hidden = !(query && total > 0 && !restoring);
-  dom.drawerSearchNote.textContent = query && total > 0
-    ? `Showing ${visible} of ${plural(total, 'file', 'files')} for “${state.searchQuery.trim()}”.`
+  dom.drawerSearchNote.hidden = !(query && imageTotal > 0 && !restoring);
+  dom.drawerSearchNote.textContent = query && imageTotal > 0
+    ? `Showing ${visible} of ${plural(imageTotal, 'file', 'files')} for “${state.searchQuery.trim()}”.`
     : '';
 }
 
@@ -201,7 +241,6 @@ function updateConvertButtons({ count, doneCount, errorCount, pendingCount }) {
   let iconName = 'arrow-right';
   let progress = 0;
   let convertNote = 'Add images to get started.';
-  let drawerNote = 'Add images to start.';
 
   if (state.converting && state.run) {
     converting = true;
@@ -209,7 +248,6 @@ function updateConvertButtons({ count, doneCount, errorCount, pendingCount }) {
     progress = (state.run.finished / state.run.total) * 100;
     label = `Converting ${current} of ${state.run.total}`;
     convertNote = `Working on file ${current} of ${state.run.total}. Keep this tab open.`;
-    drawerNote = `Working on file ${current} of ${state.run.total}.`;
   } else if (count === 0) {
     disabled = true;
     label = 'Convert images';
@@ -219,23 +257,17 @@ function updateConvertButtons({ count, doneCount, errorCount, pendingCount }) {
     iconName = 'check';
     label = `All ${count} converted`;
     convertNote = 'Done. Download each file before you close this tab.';
-    drawerNote = 'Done. Download each file before closing.';
   } else if (errorCount > 0 && pendingCount === errorCount) {
     label = `Retry ${plural(errorCount, 'failed file', 'failed files')}`;
     convertNote = doneCount === 0
       ? 'Could not convert the files in the queue. Try another format or remove them.'
       : `${doneCount} converted, ${errorCount} failed. Download finished files or retry the rest.`;
-    drawerNote = doneCount === 0
-      ? 'Conversion failed. Try another format or remove the files.'
-      : `${doneCount} converted, ${errorCount} failed. Download or retry.`;
   } else {
     label = `Convert ${plural(pendingCount, 'image', 'images')}`;
     if (doneCount > 0) {
       convertNote = `${doneCount} converted, ${pendingCount} waiting${errorCount ? `, ${errorCount} failed` : ''}.`;
-      drawerNote = `${doneCount} done, ${pendingCount} waiting${errorCount ? `, ${errorCount} failed` : ''}.`;
     } else {
       convertNote = `${plural(count, 'image', 'images')} in queue. Press Convert when you are ready.`;
-      drawerNote = `${plural(count, 'image', 'images')} ready to convert.`;
     }
   }
 
@@ -253,7 +285,82 @@ function updateConvertButtons({ count, doneCount, errorCount, pendingCount }) {
   });
 
   dom.actionNote.textContent = convertNote;
-  dom.drawerNote.textContent = drawerNote;
 }
 
-export { updateQueueViews, applySearchFilter };
+/* Context-aware queue sheet: empty copy, footer note, and the primary action pill. */
+let drawerAction = { kind: 'none', toolId: null };
+
+function updateDrawerFooter() {
+  if (!dom.drawerActionBtn) return;
+  const ctx = activeToolContext(state.activeToolId);
+  const imageCount = state.order.length;
+  const avCount = avVisibleCount();
+  const total = imageCount + avCount;
+  const mixed = imageCount > 0 && avCount > 0;
+
+  dom.drawerEmptyCopy.textContent = mixed ? MIXED_COPY.neutral : ctx.empty;
+  dom.drawerEmptyHint.textContent = mixed ? '' : ctx.hint;
+  dom.drawerEmptyHint.hidden = mixed;
+  dom.drawerAddBtn.textContent = mixed ? MIXED_COPY.cta : ctx.cta;
+
+  const button = dom.drawerActionBtn;
+  const setAction = (label, { disabled = false, done = false, icon = 'arrow-right', kind = 'route', toolId = state.activeToolId } = {}) => {
+    dom.drawerActionLabel.textContent = label;
+    dom.drawerActionIcon.setAttribute('href', `#icon-${icon}`);
+    button.disabled = disabled;
+    button.classList.toggle('is-done', done);
+    button.setAttribute('aria-disabled', String(disabled));
+    drawerAction = { kind: disabled ? 'none' : kind, toolId };
+  };
+
+  if (total === 0) {
+    dom.drawerNote.textContent = 'Add files to start.';
+    setAction(ctx.cta, { disabled: true });
+    return;
+  }
+
+  if (mixed) {
+    dom.drawerNote.textContent = MIXED_COPY.neutral;
+    setAction(MIXED_COPY.cta, { kind: 'route' });
+    return;
+  }
+
+  if (imageCount > 0 && ctx.type === 'image') {
+    const jobs = state.order.map((id) => state.jobs.get(id)).filter(Boolean);
+    const doneCount = jobs.filter((job) => job.status === 'done').length;
+    const errorCount = jobs.filter((job) => job.status === 'error').length;
+    const pendingCount = jobs.filter((job) => job.status === 'queued' || job.status === 'error').length;
+
+    if (state.converting && state.run) {
+      const current = Math.min(state.run.finished + 1, state.run.total);
+      dom.drawerNote.textContent = `Working on file ${current} of ${state.run.total}.`;
+      setAction(`Converting ${current} of ${state.run.total}`, { disabled: true, kind: 'convert' });
+    } else if (pendingCount === 0) {
+      dom.drawerNote.textContent = 'Done. Download each file before closing.';
+      setAction(`All ${imageCount} converted`, { disabled: true, done: true, icon: 'check' });
+    } else if (errorCount > 0 && pendingCount === errorCount) {
+      dom.drawerNote.textContent = doneCount === 0
+        ? 'Conversion failed. Try another format or remove the files.'
+        : `${doneCount} converted, ${errorCount} failed. Download or retry.`;
+      setAction(`Retry ${plural(errorCount, 'failed file', 'failed files')}`, { kind: 'convert' });
+    } else {
+      dom.drawerNote.textContent = doneCount > 0
+        ? `${doneCount} done, ${pendingCount} waiting${errorCount ? `, ${errorCount} failed` : ''}.`
+        : `${plural(imageCount, 'image', 'images')} ready to convert.`;
+      setAction(`Convert ${plural(pendingCount, 'image', 'images')}`, { kind: 'convert' });
+    }
+    return;
+  }
+
+  dom.drawerNote.textContent = avCount > 0
+    ? `${plural(avCount, 'audio/video item', 'audio/video items')} in the queue.`
+    : `${plural(imageCount, 'image', 'images')} in the queue.`;
+  const label = ctx.type === 'av' && avCount > 0 ? 'Open Audio / Video' : ctx.cta;
+  setAction(label, { kind: 'route' });
+}
+
+function getDrawerAction() {
+  return drawerAction;
+}
+
+export { updateQueueViews, applySearchFilter, refreshQueueCounts, getDrawerAction };

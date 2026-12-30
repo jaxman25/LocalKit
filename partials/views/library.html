@@ -1,0 +1,27 @@
+<section class="view library-view" data-view="library" id="view-library" hidden aria-labelledby="libraryTitle">
+  <header class="subpage-head">
+    <div class="subpage-head-copy">
+      <p class="eyebrow">Your files</p>
+      <h1 id="libraryTitle" class="subpage-title">Library</h1>
+    </div>
+  </header>
+
+  <div class="empty-state" id="libraryEmpty">
+    <span class="empty-badge" aria-hidden="true">
+      <svg class="empty-badge-seal"><use href="#icon-seal"></use></svg>
+      <svg class="icon empty-badge-icon"><use href="#icon-library"></use></svg>
+    </span>
+    <p class="empty-state-title">No converted files</p>
+    <p class="empty-state-sub">Files you convert show up here.</p>
+  </div>
+
+  <div class="library-wrap" id="libraryListWrap" hidden>
+    <div class="section-head">
+      <h2>Converted files</h2>
+      <span class="field-help" id="libraryCount">0 files</span>
+    </div>
+    <ul class="library-list" id="libraryList"></ul>
+  </div>
+
+  <footer class="page-foot">Converted files stay in this tab until you close it. Download the ones you want to keep.</footer>
+</section>

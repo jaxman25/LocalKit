@@ -1,9 +1,12 @@
 <section class="view" data-view="inspector" id="view-inspector" hidden aria-labelledby="inspectorTitle">
-  <header class="view-head view-head--compact">
-    <div class="view-head-copy">
-      <p class="eyebrow">Metadata inspector</p>
-      <h1 id="inspectorTitle" class="view-title">Know what is inside each file.</h1>
-      <p class="lede">Read codec, resolution, HDR, bitrate, and embedded tags from the files in your queue. Details come from the file headers.</p>
+  <header class="subpage-head">
+    <button type="button" class="icon-btn back-btn" data-view-link="tools" aria-label="Back to Your tools">
+      <svg class="icon" aria-hidden="true"><use href="#icon-chevron-left"></use></svg>
+    </button>
+    <div class="subpage-head-copy">
+      <p class="eyebrow">Metadata · Free</p>
+      <h1 id="inspectorTitle" class="subpage-title">Know what is inside each file.</h1>
+      <p class="subpage-lede">Read codec, resolution, HDR, bitrate, and embedded tags from the images in your queue. Details come from the file headers.</p>
     </div>
   </header>
 
@@ -16,7 +19,7 @@
       <div class="inspector-file-list" id="inspectorFileList"></div>
       <div class="inspector-files-empty" id="inspectorFilesEmpty" hidden>
         <p>No files yet.</p>
-        <button type="button" class="text-btn" data-view-link="convert">Go to Convert</button>
+        <button type="button" class="text-btn" data-view-link="tools">Open tools</button>
       </div>
     </aside>
 

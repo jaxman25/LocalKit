@@ -1,0 +1,234 @@
+<section class="view settings-view" data-view="settings" id="view-settings" hidden aria-labelledby="settingsTitle">
+  <header class="subpage-head">
+    <div class="subpage-head-copy">
+      <p class="eyebrow">Preferences</p>
+      <h1 id="settingsTitle" class="subpage-title">Settings</h1>
+    </div>
+  </header>
+
+  <div class="settings-frame">
+    <section class="settings-group" aria-labelledby="settingsStorageLabel">
+      <h2 class="settings-group-title" id="settingsStorageLabel">
+        <span class="settings-group-badge" aria-hidden="true"><svg class="icon"><use href="#icon-folder"></use></svg></span>
+        Storage
+      </h2>
+      <div class="settings-card">
+        <button type="button" class="settings-row settings-row--action" data-settings-info="storage" aria-expanded="false" aria-controls="settingsPanelStorage">
+          <span class="settings-row-icon" aria-hidden="true"><svg class="icon"><use href="#icon-folder"></use></svg></span>
+          <span class="settings-row-copy">
+            <strong>Save location</strong>
+            <small>LocalKit</small>
+          </span>
+          <svg class="icon settings-chevron" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+        </button>
+        <div class="settings-panel" id="settingsPanelStorage" hidden>
+          <p>Converted files stay in this browser until you close the tab. Use the download button on a finished file to save it to your device. Original files are never changed.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="settings-group" aria-labelledby="settingsGeneralLabel">
+      <h2 class="settings-group-title" id="settingsGeneralLabel">
+        <span class="settings-group-badge" aria-hidden="true"><svg class="icon"><use href="#icon-settings"></use></svg></span>
+        General
+      </h2>
+      <div class="settings-card">
+        <button type="button" class="settings-row settings-row--action" data-settings-info="language" aria-expanded="false" aria-controls="settingsPanelLanguage">
+          <span class="settings-row-icon" aria-hidden="true"><svg class="icon"><use href="#icon-globe"></use></svg></span>
+          <span class="settings-row-copy">
+            <strong>App language</strong>
+            <small>English</small>
+          </span>
+          <svg class="icon settings-chevron" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+        </button>
+        <div class="settings-panel" id="settingsPanelLanguage" hidden>
+          <p>LocalKit is available in English for now. Dates and numbers follow your browser settings.</p>
+        </div>
+
+        <button type="button" class="settings-row settings-row--action" data-settings-info="notifications" aria-expanded="false" aria-controls="settingsPanelNotifications">
+          <span class="settings-row-icon" aria-hidden="true"><svg class="icon"><use href="#icon-bell"></use></svg></span>
+          <span class="settings-row-copy">
+            <strong>Notifications</strong>
+            <small>Progress and done notices in this tab</small>
+          </span>
+          <svg class="icon settings-chevron" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+        </button>
+        <div class="settings-panel" id="settingsPanelNotifications" hidden>
+          <p>Progress bars stay in the queue. A short notice shows in this tab when files are added or a job ends. LocalKit does not send system notifications.</p>
+        </div>
+
+        <button type="button" class="settings-row settings-row--action" data-settings-info="battery" aria-expanded="false" aria-controls="settingsPanelBattery">
+          <span class="settings-row-icon" aria-hidden="true"><svg class="icon"><use href="#icon-battery"></use></svg></span>
+          <span class="settings-row-copy">
+            <strong>Battery optimization</strong>
+            <small>Background behavior while jobs run</small>
+          </span>
+          <svg class="icon settings-chevron" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+        </button>
+        <div class="settings-panel" id="settingsPanelBattery" hidden>
+          <p>Keep this tab open while jobs run. Browsers can slow or pause work in a hidden tab to save power, so conversions may stop until you return.</p>
+        </div>
+
+        <button type="button" class="settings-row settings-row--action" data-view-link="presets">
+          <span class="settings-row-icon" aria-hidden="true"><svg class="icon"><use href="#icon-preset"></use></svg></span>
+          <span class="settings-row-copy">
+            <strong>Presets</strong>
+            <small id="settingsPresetsSummary">3 built-in · 0 saved</small>
+          </span>
+          <svg class="icon settings-chevron" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+        </button>
+
+        <div class="settings-row settings-row--stack">
+          <span class="settings-row-icon" aria-hidden="true"><svg class="icon"><use href="#icon-image"></use></svg></span>
+          <div class="settings-row-copy">
+            <strong>Appearance</strong>
+            <small>Dark is the default. Light uses a soft gray canvas. AMOLED uses a true black background.</small>
+            <div class="segmented theme-switch" id="themeGroup" role="group" aria-label="Appearance">
+              <span class="segmented-thumb" aria-hidden="true"></span>
+              <button type="button" data-theme="dark" class="is-active" aria-pressed="true">Dark</button>
+              <button type="button" data-theme="light" aria-pressed="false">Light</button>
+              <button type="button" data-theme="amoled" aria-pressed="false">AMOLED</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-row">
+          <span class="settings-row-icon" aria-hidden="true"><svg class="icon"><use href="#icon-layers"></use></svg></span>
+          <span class="settings-row-copy">
+            <strong>Keep queue after reload</strong>
+            <small id="persistHelp">Save queue files and finished results in this browser using local storage. They come back after a reload.</small>
+          </span>
+          <button type="button" class="switch is-on" id="togglePersist" role="switch" aria-checked="true" aria-label="Keep queue after reload">
+            <span class="switch-knob" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div class="settings-row">
+          <span class="settings-row-icon" aria-hidden="true"><svg class="icon"><use href="#icon-layers"></use></svg></span>
+          <span class="settings-row-copy">
+            <strong>Open queue after adding files</strong>
+            <small>Slide the queue drawer open as soon as new images are added, so you can review them right away.</small>
+          </span>
+          <button type="button" class="switch is-on" id="toggleAutoOpen" role="switch" aria-checked="true" aria-label="Open queue after adding files">
+            <span class="switch-knob" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div class="settings-row" id="installRow" hidden>
+          <span class="settings-row-icon" aria-hidden="true"><svg class="icon"><use href="#icon-download"></use></svg></span>
+          <span class="settings-row-copy">
+            <strong>Install LocalKit</strong>
+            <small id="installHelp">Install LocalKit as an app on Windows, macOS, Linux, or Android. It opens in its own window and works offline.</small>
+          </span>
+          <button type="button" class="btn btn--soft btn--small" id="installBtn" hidden>Install app</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="settings-group" aria-labelledby="settingsTroubleshootingLabel">
+      <h2 class="settings-group-title" id="settingsTroubleshootingLabel">
+        <span class="settings-group-badge" aria-hidden="true"><svg class="icon"><use href="#icon-buoy"></use></svg></span>
+        Troubleshooting
+      </h2>
+      <div class="settings-card">
+        <div class="settings-row">
+          <span class="settings-row-icon" aria-hidden="true"><svg class="icon"><use href="#icon-file-text"></use></svg></span>
+          <span class="settings-row-copy">
+            <strong>Save logs to a file</strong>
+            <small id="saveLogsHelp">Keep a short log of app events on this device so you can share it when something goes wrong.</small>
+          </span>
+          <button type="button" class="switch" id="toggleSaveLogs" role="switch" aria-checked="false" aria-label="Save logs to a file">
+            <span class="switch-knob" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <button type="button" class="settings-row settings-row--action" id="shareLogsBtn">
+          <span class="settings-row-icon" aria-hidden="true"><svg class="icon"><use href="#icon-share"></use></svg></span>
+          <span class="settings-row-copy">
+            <strong>Share logs</strong>
+            <small>Download the current log as a text file to send with a bug report.</small>
+          </span>
+          <svg class="icon settings-chevron" aria-hidden="true"><use href="#icon-download"></use></svg>
+        </button>
+      </div>
+    </section>
+
+    <section class="settings-group" aria-labelledby="settingsAboutLabel">
+      <h2 class="settings-group-title" id="settingsAboutLabel">
+        <span class="settings-group-badge" aria-hidden="true"><svg class="icon"><use href="#icon-info"></use></svg></span>
+        About
+      </h2>
+      <div class="settings-card">
+        <button type="button" class="settings-row settings-row--action" id="aboutBtn">
+          <span class="settings-row-icon" aria-hidden="true"><svg class="icon"><use href="#icon-shield"></use></svg></span>
+          <span class="settings-row-copy">
+            <strong>About LocalKit</strong>
+            <small>Private file tools that run on your device</small>
+          </span>
+          <svg class="icon settings-chevron" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+        </button>
+        <button type="button" class="settings-row settings-row--action" id="licensesBtn">
+          <span class="settings-row-icon" aria-hidden="true"><svg class="icon"><use href="#icon-book"></use></svg></span>
+          <span class="settings-row-copy">
+            <strong>Open-source licenses</strong>
+            <small>FFmpeg, ffmpeg.wasm, and other components</small>
+          </span>
+          <svg class="icon settings-chevron" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+        </button>
+      </div>
+    </section>
+
+    <section class="settings-group" aria-labelledby="settingsDataLabel">
+      <h2 class="settings-group-title" id="settingsDataLabel">
+        <span class="settings-group-badge" aria-hidden="true"><svg class="icon"><use href="#icon-alert"></use></svg></span>
+        Local data
+      </h2>
+      <div class="settings-card">
+        <div class="settings-row">
+          <span class="settings-row-icon" aria-hidden="true"><svg class="icon"><use href="#icon-x"></use></svg></span>
+          <span class="settings-row-copy">
+            <strong>Clear local data</strong>
+            <small>Remove saved queue files, presets, logs, and preferences from this browser. Files on your device are not touched.</small>
+          </span>
+          <button type="button" class="hold-btn hold-btn--small" id="resetDataBtn">
+            <span class="hold-fill" aria-hidden="true"></span>
+            <span class="hold-label" id="resetDataLabel">Hold to reset</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <p class="settings-privacy">
+      <svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg>
+      Everything runs on this device. Free for everyone, with no Pro tier.
+    </p>
+  </div>
+
+  <dialog class="info-dialog" id="aboutDialog" aria-labelledby="aboutDialogTitle">
+    <div class="info-dialog-head">
+      <h2 id="aboutDialogTitle">About LocalKit</h2>
+      <button type="button" class="icon-btn" data-close-dialog aria-label="Close About LocalKit">
+        <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+      </button>
+    </div>
+    <div class="info-dialog-body">
+      <p>LocalKit is a private workspace for images, audio, and video. Convert media, split CUE albums, and inspect files without uploading anything.</p>
+      <p>Every tool is free. There is no Pro tier, no locks, and no telemetry. Audio and video conversion uses FFmpeg compiled to WebAssembly and runs in this tab.</p>
+      <p class="info-dialog-meta">Shell v0.5 · Works offline after the first load</p>
+    </div>
+  </dialog>
+
+  <dialog class="info-dialog" id="licensesDialog" aria-labelledby="licensesDialogTitle">
+    <div class="info-dialog-head">
+      <h2 id="licensesDialogTitle">Open-source licenses</h2>
+      <button type="button" class="icon-btn" data-close-dialog aria-label="Close Open-source licenses">
+        <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+      </button>
+    </div>
+    <div class="info-dialog-body">
+      <p><strong>FFmpeg</strong> — audio and video conversion. The FFmpeg project does not endorse this app. License: LGPL/GPL as published by the FFmpeg project.</p>
+      <p><strong>ffmpeg.wasm</strong> — WebAssembly build and JavaScript wrapper that runs FFmpeg in this tab.</p>
+      <p><strong>LocalKit app code</strong> — written for this project. Icons and interface are original and use one monochrome palette.</p>
+    </div>
+  </dialog>
+</section>
