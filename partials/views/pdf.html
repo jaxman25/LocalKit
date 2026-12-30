@@ -1,0 +1,296 @@
+<section class="view pdf-view" data-view="pdf" id="view-pdf" hidden aria-labelledby="pdfTitle">
+  <header class="subpage-head av-head">
+    <button type="button" class="icon-btn back-btn" data-view-link="tools" aria-label="Back to Your tools">
+      <svg class="icon" aria-hidden="true"><use href="#icon-chevron-left"></use></svg>
+    </button>
+    <div class="subpage-head-copy">
+      <p class="eyebrow">PDF Toolkit · Free</p>
+      <h1 id="pdfTitle" class="subpage-title">PDF Toolkit</h1>
+      <p class="subpage-lede">Merge, split, compress, protect, and export PDFs locally.</p>
+    </div>
+  </header>
+
+  <div class="segmented pdf-tabs" id="pdfTabs" role="tablist" aria-label="PDF Toolkit sections" style="--seg-count: 5; --seg-index: 0;">
+    <span class="segmented-thumb" aria-hidden="true"></span>
+    <button type="button" role="tab" id="pdfTabPages" aria-controls="pdfPanelPages" aria-selected="true" data-pdf-tab="pages" class="is-active" tabindex="0">Pages</button>
+    <button type="button" role="tab" id="pdfTabMerge" aria-controls="pdfPanelMerge" aria-selected="false" data-pdf-tab="merge" tabindex="-1">Merge</button>
+    <button type="button" role="tab" id="pdfTabSplit" aria-controls="pdfPanelSplit" aria-selected="false" data-pdf-tab="split" tabindex="-1">Split</button>
+    <button type="button" role="tab" id="pdfTabSecurity" aria-controls="pdfPanelSecurity" aria-selected="false" data-pdf-tab="security" tabindex="-1">Security</button>
+    <button type="button" role="tab" id="pdfTabExtras" aria-controls="pdfPanelExtras" aria-selected="false" data-pdf-tab="extras" tabindex="-1">Extras</button>
+  </div>
+
+  <section class="card drop-card pdf-drop-card" id="pdfDropCard" aria-label="Add PDF files">
+    <button type="button" class="dropzone av-dropzone pdf-dropzone" id="pdfDropzone" aria-label="Add PDF files: drop files here or press to choose files">
+      <span class="drop-icon" aria-hidden="true">
+        <svg class="icon"><use href="#icon-file-text"></use></svg>
+      </span>
+      <span class="drop-title av-drop-title" id="pdfDropTitle">Drop PDFs here</span>
+      <span class="drop-sub" id="pdfDropSub">or pick one or more PDFs from your device. Nothing is uploaded.</span>
+      <span class="drop-browse">
+        <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+        Choose PDFs
+      </span>
+      <span class="drop-hint">PDF · up to 40 MB each · files stay on this device</span>
+    </button>
+    <input class="visually-hidden" type="file" id="pdfFileInput" accept="application/pdf,.pdf" multiple>
+  </section>
+
+  <div class="pdf-panels">
+    <!-- Pages -->
+    <section class="pdf-panel" id="pdfPanelPages" data-pdf-panel="pages" role="tabpanel" aria-labelledby="pdfTabPages">
+      <section class="card av-options-card pdf-card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">Pages</p>
+            <h2>Organize pages</h2>
+          </div>
+          <span class="badge" id="pdfPagesBadge">0 pages</span>
+        </div>
+        <p class="av-helper">Select pages to rotate, extract, or delete. Drag the handle to reorder. The active page has a white outline; selected pages turn light.</p>
+
+        <div class="pdf-doc-bar" id="pdfDocBar" hidden>
+          <span class="field-label">Document</span>
+          <div class="pill-selector" id="pdfDocList" role="radiogroup" aria-label="Active PDF document"></div>
+        </div>
+
+        <div class="av-empty" id="pdfPagesEmpty">
+          <span class="av-empty-icon" aria-hidden="true"><svg class="icon"><use href="#icon-file-text"></use></svg></span>
+          <p><strong>No PDFs yet.</strong><br>Drop a PDF above to see page thumbnails and tools.</p>
+        </div>
+
+        <div class="pdf-pages-wrap" id="pdfPagesWrap" hidden>
+          <p class="pdf-summary" id="pdfPagesSummary"></p>
+          <div class="pdf-pages-list" id="pdfPagesList" role="list"></div>
+          <div class="pdf-page-actions">
+            <button type="button" class="btn btn--small btn--soft" id="pdfRotateLeft">
+              <svg class="icon" aria-hidden="true"><use href="#icon-chevron-left"></use></svg>
+              Rotate 90° left
+            </button>
+            <button type="button" class="btn btn--small btn--soft" id="pdfRotateRight">
+              <svg class="icon" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+              Rotate 90° right
+            </button>
+            <button type="button" class="btn btn--small btn--soft" id="pdfRotate180">Rotate 180°</button>
+            <button type="button" class="btn btn--small btn--soft" id="pdfExtractBtn">
+              <svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg>
+              Extract selected
+            </button>
+            <button type="button" class="hold-btn" id="pdfDeletePagesBtn" disabled>
+              <span class="hold-fill" aria-hidden="true"></span>
+              <span class="hold-label" id="pdfDeletePagesLabel">Hold to delete selected</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- Merge -->
+    <section class="pdf-panel" id="pdfPanelMerge" data-pdf-panel="merge" role="tabpanel" aria-labelledby="pdfTabMerge" hidden>
+      <section class="card av-options-card pdf-card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">Merge</p>
+            <h2>Combine PDFs</h2>
+          </div>
+          <span class="badge" id="pdfMergeBadge">0 documents</span>
+        </div>
+        <p class="av-helper">Add two or more PDFs. Drag documents into the order you want and pick pages for each one, such as 1-3, 5. Everything merges into one PDF.</p>
+        <div class="av-empty" id="pdfMergeEmpty">
+          <span class="av-empty-icon" aria-hidden="true"><svg class="icon"><use href="#icon-layers"></use></svg></span>
+          <p><strong>No documents yet.</strong><br>Drop PDFs above to build the merge list.</p>
+        </div>
+        <div class="pdf-docs-list" id="pdfMergeList" role="list"></div>
+      </section>
+    </section>
+
+    <!-- Split -->
+    <section class="pdf-panel" id="pdfPanelSplit" data-pdf-panel="split" role="tabpanel" aria-labelledby="pdfTabSplit" hidden>
+      <section class="card av-options-card pdf-card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">Split</p>
+            <h2>Split a PDF</h2>
+          </div>
+          <span class="badge" id="pdfSplitBadge">Ranges</span>
+        </div>
+        <p class="av-helper">Split one PDF into custom page ranges, or explode it into a separate PDF for every page.</p>
+        <div class="pdf-doc-bar">
+          <span class="field-label">Document</span>
+          <div class="pill-selector" id="pdfSplitDocList" role="radiogroup" aria-label="PDF to split"></div>
+        </div>
+        <div class="field">
+          <span class="field-label">Split mode</span>
+          <div class="pill-selector" id="pdfSplitMode" role="radiogroup" aria-label="Split mode"></div>
+        </div>
+        <div class="field" id="pdfSplitRangesField">
+          <label class="field-label" for="pdfSplitRanges">Page ranges</label>
+          <input class="text-input" type="text" id="pdfSplitRanges" placeholder="e.g. 1-4, 5-10" autocomplete="off" spellcheck="false">
+          <p class="field-help">Each comma-separated range becomes its own PDF file.</p>
+        </div>
+        <div class="pdf-preview-card">
+          <p class="field-label">Output name preview</p>
+          <div class="pdf-name-preview" id="pdfSplitPreview"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- Security -->
+    <section class="pdf-panel" id="pdfPanelSecurity" data-pdf-panel="security" role="tabpanel" aria-labelledby="pdfTabSecurity" hidden>
+      <section class="card av-options-card pdf-card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">Security</p>
+            <h2>Password, watermark, compression</h2>
+          </div>
+          <span class="badge" id="pdfSecurityBadge">AES-256</span>
+        </div>
+        <p class="av-helper">Protect the PDF with a password, remove a known password, stamp a text watermark, or shrink the file by rasterizing pages.</p>
+        <div class="field">
+          <span class="field-label">Action</span>
+          <div class="pill-selector" id="pdfSecurityAction" role="radiogroup" aria-label="Security action"></div>
+        </div>
+
+        <div class="av-settings" id="pdfSecEncrypt">
+          <div class="field av-short-field">
+            <label class="field-label" for="pdfEncryptPassword">New password</label>
+            <input class="text-input" type="password" id="pdfEncryptPassword" autocomplete="new-password" spellcheck="false">
+            <p class="field-help">Uses AES-256 encryption. Keep the password safe; the PDF cannot be opened without it.</p>
+          </div>
+        </div>
+
+        <div class="av-settings" id="pdfSecDecrypt" hidden>
+          <div class="field av-short-field">
+            <label class="field-label" for="pdfDecryptPassword">Current password</label>
+            <input class="text-input" type="password" id="pdfDecryptPassword" autocomplete="current-password" spellcheck="false">
+            <p class="field-help">Removes password protection permanently. Hold the primary button to confirm.</p>
+          </div>
+        </div>
+
+        <div class="av-settings" id="pdfSecWatermark" hidden>
+          <div class="field av-short-field">
+            <label class="field-label" for="pdfWatermarkText">Watermark text</label>
+            <input class="text-input" type="text" id="pdfWatermarkText" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="pdf-grid-two">
+            <div class="field">
+              <div class="quality-head">
+                <label class="field-label" for="pdfWatermarkOpacity">Opacity</label>
+                <output class="quality-value" id="pdfWatermarkOpacityValue" for="pdfWatermarkOpacity">18%</output>
+              </div>
+              <input type="range" id="pdfWatermarkOpacity" min="5" max="60" step="1" value="18">
+              <p class="field-help">Higher opacity makes the watermark stronger.</p>
+            </div>
+            <div class="field">
+              <span class="field-label">Position</span>
+              <div class="pill-selector" id="pdfWatermarkPosition" role="radiogroup" aria-label="Watermark position"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="av-settings" id="pdfSecCompress" hidden>
+          <div class="field">
+            <span class="field-label">Compression level</span>
+            <div class="pill-selector" id="pdfCompressLevel" role="radiogroup" aria-label="Compression level"></div>
+            <p class="field-help">Rasterizes each page to JPEG at the chosen quality. Text PDFs can grow; scanned and image PDFs usually get smaller.</p>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- Extras -->
+    <section class="pdf-panel" id="pdfPanelExtras" data-pdf-panel="extras" role="tabpanel" aria-labelledby="pdfTabExtras" hidden>
+      <section class="card av-options-card pdf-card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">Extras</p>
+            <h2>Photos to PDF, pages to images</h2>
+          </div>
+          <span class="badge" id="pdfExtrasBadge">Photos</span>
+        </div>
+        <p class="av-helper">Turn photos into one PDF, or export PDF pages as PNG or JPG images.</p>
+        <div class="field">
+          <span class="field-label">Action</span>
+          <div class="pill-selector" id="pdfExtrasAction" role="radiogroup" aria-label="Extras action"></div>
+        </div>
+
+        <div class="av-settings" id="pdfPhotosSection">
+          <div class="pdf-image-add">
+            <button type="button" class="btn btn--small btn--soft" id="pdfImageChooseBtn">
+              <svg class="icon" aria-hidden="true"><use href="#icon-image"></use></svg>
+              Choose images
+            </button>
+            <input class="visually-hidden" type="file" id="pdfImageInput" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif,.png,.jpg,.jpeg,.webp,.gif,.bmp,.avif" multiple>
+            <span class="field-help" id="pdfImagesHelp">PNG · JPG · WebP · GIF · BMP · AVIF. Drag rows to set the page order.</span>
+          </div>
+          <div class="av-empty" id="pdfImagesEmpty">
+            <span class="av-empty-icon" aria-hidden="true"><svg class="icon"><use href="#icon-image"></use></svg></span>
+            <p><strong>No images yet.</strong><br>Add images to build a PDF, one image per page.</p>
+          </div>
+          <div class="pdf-docs-list" id="pdfImagesList" role="list"></div>
+          <div class="pdf-grid-two">
+            <div class="field">
+              <span class="field-label">Page size</span>
+              <div class="pill-selector" id="pdfPageSize" role="radiogroup" aria-label="Page size"></div>
+            </div>
+            <div class="field av-short-field">
+              <label class="field-label" for="pdfMaxMb">Max output size (MB)</label>
+              <input class="text-input av-number" type="number" id="pdfMaxMb" min="1" max="100" step="1" value="10">
+              <p class="field-help">The PDF is re-encoded to stay under this limit.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="av-settings" id="pdfExportSection" hidden>
+          <div class="pdf-doc-bar">
+            <span class="field-label">Document</span>
+            <div class="pill-selector" id="pdfExportDocList" role="radiogroup" aria-label="PDF to export"></div>
+          </div>
+          <div class="pdf-grid-two">
+            <div class="field">
+              <span class="field-label">Image format</span>
+              <div class="pill-selector" id="pdfExportFormat" role="radiogroup" aria-label="Export image format"></div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="pdfExportPages">Pages (optional)</label>
+              <input class="text-input" type="text" id="pdfExportPages" placeholder="All pages, or e.g. 1-3, 5" autocomplete="off" spellcheck="false">
+            </div>
+          </div>
+          <p class="field-help">Each page becomes a separate PNG or JPG file. Leave the page field empty to export every page.</p>
+        </div>
+      </section>
+    </section>
+  </div>
+
+  <div class="card action-bar av-action-bar pdf-action-bar">
+    <p class="action-note" id="pdfActionNote" role="status" aria-live="polite">Add a PDF to get started.</p>
+    <button type="button" class="btn btn--primary btn--convert av-cta pdf-cta" id="pdfCtaBtn" disabled aria-busy="false" aria-disabled="true">
+      <span class="av-cta-idle">
+        <svg class="icon btn-icon av-cta-icon" aria-hidden="true"><use id="pdfCtaIcon" href="#icon-arrow-right"></use></svg>
+        <span id="pdfCtaLabel">Save PDF</span>
+      </span>
+      <span class="av-cta-progress" id="pdfCtaProgress">
+        <span class="av-cta-progress-meta">
+          <span class="av-cta-job" id="pdfCtaJob">Working</span>
+          <span class="av-cta-pct" id="pdfCtaPct">0%</span>
+        </span>
+        <span class="av-cta-track" aria-hidden="true"><span class="av-cta-fill" id="pdfCtaFill"></span></span>
+      </span>
+    </button>
+  </div>
+
+  <section class="card av-history-card pdf-history-card" aria-labelledby="pdfHistoryTitle">
+    <div class="card-head">
+      <div>
+        <p class="eyebrow">Recent</p>
+        <h2 id="pdfHistoryTitle">History</h2>
+      </div>
+      <button type="button" class="text-btn" id="pdfHistoryClearBtn" hidden>Clear history</button>
+    </div>
+    <p class="av-helper">Finished and failed PDF jobs appear here. Outputs stay in the queue and Library until you close this tab.</p>
+    <ul class="av-history-list" id="pdfHistoryList"></ul>
+  </section>
+
+  <div class="context-menu" id="pdfPageMenu" role="menu" aria-hidden="true"></div>
+
+  <footer class="page-foot">PDF work runs entirely in this browser tab. Large PDFs can take a moment. Watermark and compression output depend on page content.</footer>
+</section>

@@ -1,6 +1,7 @@
 /* Audio/video workspace: controls, queue cards, CTA morph, history, and micro-interactions. */
 
 import { av } from '../av/state.js';
+import { pdf } from '../pdf/state.js';
 import { state } from '../state.js';
 import {
   AUDIO_FORMATS,
@@ -609,8 +610,8 @@ function renderQueue() {
 function syncQueuePlacement() {
   if (!ui || !ui.queueCard) return;
   const avTotal = av.jobs.filter((job) => !job.hidden).length + av.pendingCues.length;
-  /* Unified queue: audio/video jobs plus image jobs. */
-  const total = avTotal + state.order.length + (state.restoring ? 1 : 0);
+  /* Unified queue: audio/video jobs plus image jobs plus PDF jobs. */
+  const total = avTotal + state.order.length + pdf.jobs.length + (state.restoring ? 1 : 0);
   const home = state.view === 'home';
   if (ui.homeView) ui.homeView.classList.toggle('home-view--queued', total > 0);
   if (ui.homeEmpty) ui.homeEmpty.hidden = total !== 0;

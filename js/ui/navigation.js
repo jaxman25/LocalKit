@@ -7,6 +7,7 @@ import { dom } from '../dom.js';
 import { closeContextMenu } from './context-menu.js';
 import { renderInspector } from '../features/inspector.js';
 import { onViewChange, AV_TOOL_IDS } from '../features/av.js';
+import { renderPdf } from '../features/pdf.js';
 import { renderLibrary } from '../features/library.js';
 import { updateSettingsUI } from '../features/settings.js';
 import { logEvent } from '../features/logs.js';
@@ -46,6 +47,7 @@ function switchView(view, options = {}) {
     renderPlaceholderView(placeholderId);
   }
   if (next === 'convert') state.activeToolId = 'convert-image';
+  if (next === 'pdf') state.activeToolId = 'pdf-toolkit';
   if (next === 'av' && !AV_TOOL_IDS.has(state.activeToolId)) state.activeToolId = 'convert-audio';
   if (next === 'inspector' && !INSPECTOR_TOOLS.has(state.activeToolId)) state.activeToolId = 'edit-metadata';
 
@@ -62,6 +64,7 @@ function switchView(view, options = {}) {
   closeContextMenu(false);
   if (next === 'inspector') renderInspector();
   if (next === 'library') renderLibrary();
+  if (next === 'pdf') renderPdf();
   if (next === 'settings') updateSettingsUI();
   onViewChange(next);
   if (changed) {

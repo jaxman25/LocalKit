@@ -58,6 +58,7 @@ export const dom = {
   homeEmpty: $('homeEmpty'),
   homeView: $('view-home'),
   homeImageMount: $('homeImageMount'),
+  homePdfMount: $('homePdfMount'),
   homeQueueMount: $('homeQueueMount'),
   openToolsPill: $('openToolsPill'),
 

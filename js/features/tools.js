@@ -26,6 +26,10 @@ function openTool(toolId) {
     switchView('convert');
     return;
   }
+  if (toolId === 'pdf-toolkit') {
+    switchView('pdf');
+    return;
+  }
   if (isPlaceholderTool(toolId)) {
     state.placeholderId = toolId;
     switchView('soon', { placeholderId: toolId });

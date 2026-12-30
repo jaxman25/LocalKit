@@ -3,6 +3,7 @@
 import { FORMATS } from '../config.js';
 import { state } from '../state.js';
 import { av } from '../av/state.js';
+import { pdf } from '../pdf/state.js';
 import { dom, icon, formatBytes, plural } from '../dom.js';
 
 const VIDEO_OUT_EXT = new Set(['mp4', 'mkv', 'webm', 'mov', 'gif']);
@@ -41,6 +42,23 @@ function collectOutputs() {
       format: FORMATS[job.output.format] ? FORMATS[job.output.format].label : 'Image',
       source: job.file ? job.file.name : '',
       at: Number.isFinite(job.createdAt) ? job.createdAt : 0
+    });
+  });
+
+  pdf.jobs.forEach((job) => {
+    if (!Array.isArray(job.outputs)) return;
+    job.outputs.forEach((output) => {
+      const format = String(output.format || 'pdf').toLowerCase();
+      items.push({
+        key: `pdf-${job.id}-${output.url}`,
+        kind: format === 'pdf' ? 'file-text' : 'image',
+        name: output.name,
+        size: output.size || (output.blob ? output.blob.size : 0),
+        url: output.url,
+        format: format === 'pdf' ? 'PDF' : format.toUpperCase(),
+        source: job.sourceName || 'PDF Toolkit',
+        at: Number.isFinite(job.createdAt) ? job.createdAt : 0
+      });
     });
   });
 

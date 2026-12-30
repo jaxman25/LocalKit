@@ -3,6 +3,7 @@
 import { FORMATS } from '../config.js';
 import { state } from '../state.js';
 import { av } from '../av/state.js';
+import { pdf } from '../pdf/state.js';
 import { dom, icon, formatBytes, sourceLabel, plural, statusLabel, statusPill, setDimsContent, makeThumb } from '../dom.js';
 import { activeToolContext, MIXED_COPY } from './queue-context.js';
 
@@ -15,7 +16,8 @@ function refreshQueueCounts() {
   if (!dom.triggerCount) return;
   const imageCount = state.order.length;
   const avCount = avVisibleCount();
-  const total = imageCount + avCount;
+  const pdfCount = pdf.jobs.length;
+  const total = imageCount + avCount + pdfCount;
 
   dom.drawerCount.textContent = String(total);
   dom.triggerCount.textContent = String(total);
@@ -40,16 +42,20 @@ function refreshQueueCounts() {
 
   const busyImage = Boolean(state.converting && state.run);
   const busyAv = Boolean(av.processing);
-  dom.queueTrigger.classList.toggle('is-busy', busyImage || busyAv);
+  const busyPdfJob = pdf.processing && pdf.run ? pdf.jobs.find((job) => job.id === pdf.run.jobId) : null;
+  const busyPdf = Boolean(busyPdfJob);
+  dom.queueTrigger.classList.toggle('is-busy', busyImage || busyAv || busyPdf);
 
   let label = `Open queue, ${plural(total, 'item', 'items')}`;
   if (busyImage) label = `Open queue, converting ${Math.min(state.run.finished + 1, state.run.total)} of ${state.run.total}`;
   else if (busyAv) label = `Open queue, converting audio/video ${Math.min(av.runFinished + 1, Math.max(av.runTotal, 1))} of ${Math.max(av.runTotal, 1)}`;
+  else if (busyPdf) label = `Open queue, processing PDF ${Math.round((busyPdfJob.progress || 0) * 100)}%`;
   dom.queueTrigger.setAttribute('aria-label', label);
 
   let progress = 0;
   if (busyImage) progress = (state.run.finished / state.run.total) * 100;
   else if (busyAv && av.runTotal) progress = (av.runFinished / av.runTotal) * 100;
+  else if (busyPdf) progress = (busyPdfJob.progress || 0) * 100;
   dom.triggerProgressFill.style.width = `${progress}%`;
 
   updateDrawerFooter();
@@ -133,6 +139,96 @@ function buildQueueCard(job) {
     const result = document.createElement('p');
     result.className = 'q-result q-result--error';
     result.append(icon('alert', 14), document.createTextNode(job.error || 'Could not convert this file.'));
+    foot.append(result);
+    card.append(foot);
+  }
+
+  return card;
+}
+
+/* PDF jobs use the same drawer and Home card shape as image jobs. */
+function buildPdfQueueCard(job) {
+  const card = document.createElement('article');
+  card.className = 'q-card q-card--pdf';
+  card.dataset.pdfCard = String(job.id);
+
+  const top = document.createElement('div');
+  top.className = 'q-card-top';
+  const thumb = document.createElement('span');
+  thumb.className = 'q-thumb-wrap';
+  const fallback = document.createElement('span');
+  fallback.className = 'q-thumb-fallback';
+  fallback.append(icon('file-text', 21));
+  thumb.append(fallback);
+
+  const main = document.createElement('div');
+  main.className = 'q-main';
+  const nameRow = document.createElement('div');
+  nameRow.className = 'q-name-row';
+  const name = document.createElement('p');
+  name.className = 'q-name';
+  name.textContent = job.sourceName || 'PDF job';
+  name.title = name.textContent;
+  nameRow.append(name);
+
+  const subRow = document.createElement('div');
+  subRow.className = 'q-sub-row';
+  subRow.append(statusPill(job));
+  const meta = document.createElement('span');
+  meta.className = 'q-meta';
+  const outputs = Array.isArray(job.outputs) ? job.outputs : [];
+  const formats = [...new Set(outputs.map((output) => String(output.format || 'pdf').toUpperCase()))];
+  const target = formats.length ? formats.join(' + ') : 'PDF';
+  meta.textContent = `${job.taskLabel} · ${formatBytes(job.inputSize || 0)} → ${target}`;
+  subRow.append(meta);
+  main.append(nameRow, subRow);
+
+  if (job.status === 'converting') {
+    const percent = Math.round(Math.max(0, Math.min(1, job.progress || 0)) * 100);
+    const row = document.createElement('div');
+    row.className = 'pdf-progress-row';
+    const track = document.createElement('span');
+    track.className = 'av-progress-track';
+    const fill = document.createElement('span');
+    fill.className = 'av-progress-fill';
+    fill.style.width = `${percent}%`;
+    track.append(fill);
+    const label = document.createElement('span');
+    label.className = 'av-progress-label';
+    label.textContent = `${percent}%`;
+    row.append(track, label);
+    main.append(row);
+  }
+
+  top.append(thumb, main);
+  card.append(top);
+
+  if (job.status === 'done' && outputs.length) {
+    const foot = document.createElement('div');
+    foot.className = 'q-card-foot';
+    const result = document.createElement('p');
+    result.className = 'q-result';
+    const totalSize = outputs.reduce((sum, output) => sum + (output.size || 0), 0);
+    result.textContent = `${plural(outputs.length, 'file', 'files')} · ${formatBytes(totalSize)}`;
+    const links = document.createElement('div');
+    links.className = 'pdf-output-links';
+    outputs.forEach((output) => {
+      const link = document.createElement('a');
+      link.className = 'btn btn--small btn--primary q-download';
+      link.href = output.url;
+      link.download = output.name;
+      link.title = `Download ${output.name}`;
+      link.append(icon('download', 14), document.createTextNode('Download'));
+      links.append(link);
+    });
+    foot.append(result, links);
+    card.append(foot);
+  } else if (job.status === 'error') {
+    const foot = document.createElement('div');
+    foot.className = 'q-card-foot';
+    const result = document.createElement('p');
+    result.className = 'q-result q-result--error';
+    result.append(icon('alert', 14), document.createTextNode(job.error || 'The PDF job failed.'));
     foot.append(result);
     card.append(foot);
   }
@@ -251,6 +347,74 @@ function renderHomeImageQueue(jobs) {
   mount.hidden = false;
 }
 
+/* Home shows PDF jobs from the shared PDF Toolkit queue. */
+function renderHomePdfQueue() {
+  const mount = dom.homePdfMount;
+  if (!mount) return;
+  const jobs = pdf.jobs;
+  if (!jobs.length && !state.restoring) {
+    mount.hidden = true;
+    mount.replaceChildren();
+    return;
+  }
+
+  const card = document.createElement('section');
+  card.className = 'card av-queue-card home-pdf-card';
+  card.setAttribute('aria-labelledby', 'homePdfTitle');
+
+  const head = document.createElement('div');
+  head.className = 'card-head';
+  const copy = document.createElement('div');
+  const eyebrow = document.createElement('p');
+  eyebrow.className = 'eyebrow';
+  eyebrow.textContent = 'Queue';
+  const title = document.createElement('h2');
+  title.id = 'homePdfTitle';
+  title.textContent = 'PDF Toolkit';
+  copy.append(eyebrow, title);
+  const badge = document.createElement('span');
+  badge.className = 'badge';
+  head.append(copy, badge);
+
+  const helper = document.createElement('p');
+  helper.className = 'av-helper';
+  helper.textContent = 'PDF jobs run in the PDF Toolkit. Outputs wait here until you close this tab.';
+
+  const list = document.createElement('div');
+  list.className = 'av-queue home-pdf-list';
+  list.setAttribute('role', 'list');
+
+  if (!jobs.length) {
+    badge.textContent = 'Loading';
+    list.append(buildSkeletonCard(), buildSkeletonCard());
+  } else {
+    const active = jobs.filter((job) => job.status === 'converting').length;
+    const queued = jobs.filter((job) => job.status === 'queued').length;
+    const done = jobs.filter((job) => job.status === 'done').length;
+    const stopped = jobs.filter((job) => job.status === 'error').length;
+    const parts = [];
+    if (active) parts.push(`${active} active`);
+    if (queued) parts.push(`${queued} queued`);
+    if (done) parts.push(`${done} done`);
+    if (stopped) parts.push(`${stopped} stopped`);
+    badge.textContent = parts.join(' · ') || `${jobs.length} items`;
+    jobs.forEach((job) => list.append(buildPdfQueueCard(job)));
+  }
+
+  const foot = document.createElement('div');
+  foot.className = 'av-queue-foot';
+  const open = document.createElement('button');
+  open.type = 'button';
+  open.className = 'text-btn';
+  open.dataset.viewLink = 'pdf';
+  open.textContent = 'Open PDF Toolkit';
+  foot.append(open);
+
+  card.append(head, helper, list, foot);
+  mount.replaceChildren(card);
+  mount.hidden = false;
+}
+
 function updateQueueViews() {
   const jobs = state.order.map((id) => state.jobs.get(id)).filter(Boolean);
   const count = jobs.length;
@@ -264,12 +428,14 @@ function updateQueueViews() {
   } else {
     jobs.forEach((job) => fragment.append(buildQueueCard(job)));
   }
+  pdf.jobs.forEach((job) => fragment.append(buildPdfQueueCard(job)));
   dom.queueList.replaceChildren(fragment);
   applySearchFilter();
   renderHomeImageQueue(jobs);
+  renderHomePdfQueue();
 
-  dom.clearQueueBtn.hidden = count === 0;
-  dom.clearQueueBtn.disabled = state.converting;
+  dom.clearQueueBtn.hidden = count === 0 && pdf.jobs.length === 0;
+  dom.clearQueueBtn.disabled = state.converting || pdf.processing;
 
   refreshQueueCounts();
   updateConvertButtons({ count, doneCount, errorCount, pendingCount });
@@ -278,8 +444,10 @@ function updateQueueViews() {
 function applySearchFilter() {
   const query = state.searchQuery.trim().toLowerCase();
   const cards = Array.from(dom.queueList.querySelectorAll('.q-card[data-card-id]'));
+  const pdfCards = Array.from(dom.queueList.querySelectorAll('.q-card--pdf'));
   const imageTotal = state.order.length;
-  const hasAny = imageTotal + avVisibleCount() > 0;
+  const listTotal = imageTotal + pdf.jobs.length;
+  const hasAny = imageTotal + avVisibleCount() + pdf.jobs.length > 0;
   let visible = 0;
 
   cards.forEach((card) => {
@@ -288,17 +456,24 @@ function applySearchFilter() {
     card.hidden = !show;
     if (show) visible += 1;
   });
+  pdfCards.forEach((card) => {
+    const job = pdf.jobs.find((item) => item.id === Number(card.dataset.pdfCard));
+    const haystack = job ? `${job.sourceName} ${job.taskLabel} ${job.error || ''} ${(job.outputs || []).map((output) => output.name).join(' ')}`.toLowerCase() : '';
+    const show = !query || haystack.includes(query);
+    card.hidden = !show;
+    if (show) visible += 1;
+  });
 
   const restoring = state.restoring;
-  /* The empty state only shows when neither the image queue nor the AV queue has items. */
+  /* The empty state only shows when the image, AV, and PDF queues have no items. */
   const listEmpty = !restoring && !hasAny;
-  const searchEmpty = !restoring && Boolean(query) && visible === 0 && imageTotal > 0 && (imageTotal > 0 || !hasAny);
+  const searchEmpty = !restoring && Boolean(query) && visible === 0 && hasAny;
   dom.queueList.hidden = restoring ? false : (listEmpty || visible === 0);
   dom.drawerEmpty.hidden = !listEmpty;
   dom.drawerSearchEmpty.hidden = !searchEmpty;
-  dom.drawerSearchNote.hidden = !(query && imageTotal > 0 && !restoring);
-  dom.drawerSearchNote.textContent = query && imageTotal > 0
-    ? `Showing ${visible} of ${plural(imageTotal, 'file', 'files')} for “${state.searchQuery.trim()}”.`
+  dom.drawerSearchNote.hidden = !(query && listTotal > 0 && !restoring);
+  dom.drawerSearchNote.textContent = query && listTotal > 0
+    ? `Showing ${visible} of ${plural(listTotal, 'file', 'files')} for “${state.searchQuery.trim()}”.`
     : '';
 }
 
@@ -359,14 +534,37 @@ function updateConvertButtons({ count, doneCount, errorCount, pendingCount }) {
 /* Context-aware queue sheet: empty copy, footer note, and the primary action pill. */
 let drawerAction = { kind: 'none', toolId: null };
 
+function syncHomeEmptyCopy(ctx) {
+  if (!dom.homeEmpty) return;
+  const sub = dom.homeEmpty.querySelector('.home-empty-sub');
+  const pill = dom.openToolsPill;
+  const pillLabel = pill ? pill.querySelector('span:last-child') : null;
+  if (ctx.type === 'pdf' && ctx.toolId === 'pdf-toolkit') {
+    if (sub) sub.textContent = ctx.empty;
+    if (pill) {
+      pill.dataset.viewLink = 'pdf';
+      if (pillLabel) pillLabel.textContent = 'Open PDF Toolkit';
+    }
+  } else {
+    if (sub) sub.textContent = 'Tap Open tools to convert audio or video.';
+    if (pill) {
+      pill.dataset.viewLink = 'tools';
+      if (pillLabel) pillLabel.textContent = 'Open tools';
+    }
+  }
+}
+
 function updateDrawerFooter() {
   if (!dom.drawerActionBtn) return;
   const ctx = activeToolContext(state.activeToolId);
   const imageCount = state.order.length;
   const avCount = avVisibleCount();
-  const total = imageCount + avCount;
-  const mixed = imageCount > 0 && avCount > 0;
+  const pdfCount = pdf.jobs.length;
+  const total = imageCount + avCount + pdfCount;
+  const types = [imageCount > 0, avCount > 0, pdfCount > 0].filter(Boolean).length;
+  const mixed = types > 1;
 
+  syncHomeEmptyCopy(ctx);
   dom.drawerEmptyCopy.textContent = mixed ? MIXED_COPY.neutral : ctx.empty;
   dom.drawerEmptyHint.textContent = mixed ? '' : ctx.hint;
   dom.drawerEmptyHint.hidden = mixed;
@@ -391,6 +589,18 @@ function updateDrawerFooter() {
   if (mixed) {
     dom.drawerNote.textContent = MIXED_COPY.neutral;
     setAction(MIXED_COPY.cta, { kind: 'route' });
+    return;
+  }
+
+  if (pdfCount > 0 && ctx.type === 'pdf') {
+    const active = pdf.jobs.find((job) => job.status === 'converting');
+    if (active) {
+      dom.drawerNote.textContent = `Working on ${active.taskLabel.toLowerCase()} for ${active.sourceName}.`;
+      setAction(`Processing PDF ${Math.round((active.progress || 0) * 100)}%`, { disabled: true, kind: 'route' });
+    } else {
+      dom.drawerNote.textContent = `${plural(pdfCount, 'PDF job', 'PDF jobs')} in the queue.`;
+      setAction('Open PDF Toolkit', { kind: 'route', toolId: 'pdf-toolkit' });
+    }
     return;
   }
 
@@ -423,8 +633,12 @@ function updateDrawerFooter() {
 
   dom.drawerNote.textContent = avCount > 0
     ? `${plural(avCount, 'audio/video item', 'audio/video items')} in the queue.`
-    : `${plural(imageCount, 'image', 'images')} in the queue.`;
-  const label = ctx.type === 'av' && avCount > 0 ? 'Open Audio / Video' : ctx.cta;
+    : imageCount > 0
+      ? `${plural(imageCount, 'image', 'images')} in the queue.`
+      : `${plural(pdfCount, 'PDF job', 'PDF jobs')} in the queue.`;
+  const label = ctx.type === 'av' && avCount > 0
+    ? 'Open Audio / Video'
+    : (ctx.type === 'pdf' && pdfCount > 0 ? 'Open PDF Toolkit' : ctx.cta);
   setAction(label, { kind: 'route' });
 }
 

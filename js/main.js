@@ -17,6 +17,7 @@ import { addFiles, removeJob, clearQueue, convertAll, restoreQueueFromDatabase }
 import { selectJob, renderInspector } from './features/inspector.js';
 import { syncControls, renderQuickPresets, setFormat, setQuality } from './features/converter.js';
 import { initAv, renderAv } from './features/av.js';
+import { initPdf, renderPdf, restorePdfJobsFromDatabase, clearPdfJobs } from './features/pdf.js';
 import { setPresetError, renderPresets, applyPreset, saveCurrentPreset } from './features/presets.js';
 import { openTool } from './features/tools.js';
 import { renderLibrary } from './features/library.js';
@@ -47,6 +48,7 @@ export function renderAll() {
   renderPresets();
   renderInspector();
   renderAv();
+  renderPdf();
   renderLibrary();
   updateSettingsUI();
 }
@@ -68,6 +70,7 @@ async function initPersistence() {
     renderAll();
     if (savedOpen) openDrawer({ focus: false, save: false });
     await restoreQueueFromDatabase();
+    await restorePdfJobsFromDatabase();
     state.restoring = false;
     renderAll();
   } else {
@@ -344,11 +347,15 @@ function init() {
   dom.queueDrawer.inert = true;
 
   bindEvents();
-  bindHold(dom.clearQueueBtn, dom.clearQueueLabel, 'Hold to clear', clearQueue);
+  bindHold(dom.clearQueueBtn, dom.clearQueueLabel, 'Hold to clear', () => {
+    clearQueue();
+    clearPdfJobs();
+  });
   bindHold(dom.resetDataBtn, dom.resetDataLabel, 'Hold to reset', resetAllData);
 
   setPresetError('');
   initAv();
+  initPdf();
   renderAll();
   switchView(initialView(), { placeholderId: initialPlaceholder() });
   window.addEventListener('hashchange', () => switchView(initialView(), { placeholderId: initialPlaceholder() }));

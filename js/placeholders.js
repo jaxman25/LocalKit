@@ -1,12 +1,6 @@
 /* Placeholder tools: each one opens a monochrome "Coming soon" workspace until it is built. */
 
 export const PLACEHOLDERS = {
-  'pdf-toolkit': {
-    title: 'PDF Toolkit',
-    blurb: 'Merge, split, compress, and protect PDF files on this device. This workspace is not ready yet.',
-    icon: 'file-text',
-    group: 'pdf'
-  },
   'document-converter': {
     title: 'Document Converter',
     blurb: 'Turn documents into PDF or plain text, fully on this device. Coming soon.',
@@ -57,7 +51,7 @@ export const PLACEHOLDERS = {
   }
 };
 
-export const DEFAULT_PLACEHOLDER = 'pdf-toolkit';
+export const DEFAULT_PLACEHOLDER = 'document-converter';
 
 export function isPlaceholderTool(id) {
   return Object.prototype.hasOwnProperty.call(PLACEHOLDERS, id);

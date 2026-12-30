@@ -9,6 +9,7 @@ const AV_TOOLS = new Set([
 ]);
 
 const IMAGE_TOOLS = new Set(['convert-image', 'edit-metadata', 'exif-removal', 'clean-exif-folder', 'media-info']);
+const PDF_TOOLS = new Set(['pdf-toolkit']);
 
 export const MIXED_COPY = {
   neutral: 'Files will appear here, even while you visit other sections.',
@@ -43,17 +44,29 @@ export function activeToolContext(toolId) {
     };
   }
 
+  if (PDF_TOOLS.has(id)) {
+    return {
+      type: 'pdf',
+      toolId: id,
+      title: 'PDF Toolkit',
+      cta: 'Go to PDF Toolkit',
+      empty: 'Add PDFs from the PDF Toolkit.',
+      hint: 'Process PDFs to get started.',
+      action: 'Process PDFs'
+    };
+  }
+
   const item = PLACEHOLDERS[id];
   if (item) {
-    if (item.group === 'pdf' && id === 'pdf-toolkit') {
+    if (item.group === 'pdf') {
       return {
         type: 'pdf',
         toolId: id,
         title: item.title,
         cta: `Go to ${item.title}`,
-        empty: 'Add PDFs from the PDF Toolkit.',
-        hint: 'Process PDFs to get started.',
-        action: 'Process PDFs'
+        empty: `Add files from the ${item.title}.`,
+        hint: 'Process files to get started.',
+        action: 'Process files'
       };
     }
     if (item.group === 'media') {

@@ -5,13 +5,15 @@ import { AV_HISTORY_KEY } from '../av/formats.js';
 import { av } from '../av/state.js';
 import { resetAvData } from '../av/runner.js';
 import { state } from '../state.js';
+import { pdf } from '../pdf/state.js';
 import { dom } from '../dom.js';
-import { saveSettings, replaceAllPersisted, clearPersistedJobs, removeKey, allPresets } from '../storage.js';
+import { saveSettings, replaceAllPersisted, clearPersistedJobs, clearPersistedPdfJobs, removeKey, allPresets } from '../storage.js';
 import { setTheme } from '../ui/theme.js';
 import { closeDrawer, collapseSearch } from '../ui/drawer.js';
 import { closeContextMenu } from '../ui/context-menu.js';
 import { setPresetError } from './presets.js';
 import { releaseJob } from './queue.js';
+import { resetPdfData } from './pdf.js';
 import { showToast } from '../ui/toast.js';
 import { renderAll } from '../main.js';
 import { logEvent, persistLogsNow, forgetSavedLogs, clearLogs, downloadLogs } from './logs.js';
@@ -79,7 +81,10 @@ function toggleSetting(key) {
     saveSettings();
     updateSettingsUI();
     if (state.settings.persistQueue) replaceAllPersisted();
-    else clearPersistedJobs();
+    else {
+      clearPersistedJobs();
+      clearPersistedPdfJobs();
+    }
     return;
   }
   if (key === 'autoOpenQueue') {
@@ -103,7 +108,7 @@ function toggleSetting(key) {
 }
 
 function resetAllData() {
-  if (state.converting || av.processing) return;
+  if (state.converting || av.processing || pdf.processing) return;
 
   closeContextMenu(false);
   collapseSearch({ clear: true });
@@ -114,6 +119,7 @@ function resetAllData() {
   state.searchQuery = '';
   dom.queueSearch.value = '';
   clearPersistedJobs();
+  resetPdfData();
 
   resetAvData();
 

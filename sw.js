@@ -1,6 +1,6 @@
 /* LocalKit service worker — caches the app shell for offline use. */
 
-const CACHE_NAME = 'localkit-shell-v0.6.2';
+const CACHE_NAME = 'localkit-shell-v0.7.0';
 const SHELL_FILES = [
   './index.html',
   './manifest.webmanifest',
@@ -24,6 +24,7 @@ const SHELL_FILES = [
   './js/features/inspector.js',
   './js/features/library.js',
   './js/features/logs.js',
+  './js/features/pdf.js',
   './js/features/presets.js',
   './js/features/queue-context.js',
   './js/features/queue-view.js',
@@ -39,6 +40,9 @@ const SHELL_FILES = [
   './js/image/parsers/png.js',
   './js/image/parsers/webp.js',
   './js/main.js',
+  './js/pdf/engine.js',
+  './js/pdf/ranges.js',
+  './js/pdf/state.js',
   './js/placeholders.js',
   './js/pwa.js',
   './js/state.js',
@@ -65,6 +69,7 @@ const SHELL_FILES = [
   './partials/views/home.html',
   './partials/views/inspector.html',
   './partials/views/library.html',
+  './partials/views/pdf.html',
   './partials/views/presets.html',
   './partials/views/settings.html',
   './partials/views/soon.html',
@@ -75,6 +80,7 @@ const SHELL_FILES = [
   './styles/drawer.css',
   './styles/inspector.css',
   './styles/overlays.css',
+  './styles/pdf.css',
   './styles/presets.css',
   './styles/responsive.css',
   './styles/shell.css',
@@ -88,7 +94,10 @@ const SHELL_FILES = [
   './vendor/ffmpeg/index.js',
   './vendor/ffmpeg/types.js',
   './vendor/ffmpeg/utils.js',
-  './vendor/ffmpeg/worker.js'
+  './vendor/ffmpeg/worker.js',
+  './vendor/pdf/pdf-lib.esm.min.js',
+  './vendor/pdf/pdf.min.mjs',
+  './vendor/pdf/pdf.worker.min.mjs'
 ];
 
 self.addEventListener('install', (event) => {

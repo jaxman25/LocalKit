@@ -8,7 +8,8 @@ import {
   THEME_ORDER,
   DB_NAME,
   DB_VERSION,
-  STORE
+  STORE,
+  STORE_PDF
 } from './config.js';
 import { state } from './state.js';
 import { replaceExtension } from './dom.js';
@@ -134,6 +135,9 @@ function openDatabase() {
       const db = request.result;
       if (!db.objectStoreNames.contains(STORE)) {
         db.createObjectStore(STORE, { keyPath: 'id' });
+      }
+      if (!db.objectStoreNames.contains(STORE_PDF)) {
+        db.createObjectStore(STORE_PDF, { keyPath: 'id' });
       }
     };
     request.onsuccess = () => resolve(request.result);
@@ -271,6 +275,118 @@ function restoreJobFromRecord(record) {
   };
 }
 
+/* ---------- PDF job persistence ---------- */
+
+function makePdfRecord(job) {
+  const record = {
+    id: job.id,
+    taskLabel: job.taskLabel,
+    sourceName: job.sourceName,
+    inputLabel: job.inputLabel || '',
+    inputSize: job.inputSize || 0,
+    createdAt: job.createdAt,
+    status: 'queued',
+    error: null,
+    outputs: []
+  };
+  if (job.status === 'done' && Array.isArray(job.outputs)) {
+    record.status = 'done';
+    record.outputs = job.outputs.map((output) => ({
+      blob: output.blob,
+      name: output.name,
+      format: output.format,
+      size: output.size
+    }));
+  } else if (job.status === 'error' && job.error) {
+    record.status = 'error';
+    record.error = job.error;
+  }
+  return record;
+}
+
+function canPersistPdf() {
+  return Boolean(state.dbAvailable && state.db && state.settings.persistQueue);
+}
+
+function persistPdfJob(job) {
+  if (!canPersistPdf() || !job) return;
+  try {
+    const tx = state.db.transaction(STORE_PDF, 'readwrite');
+    tx.objectStore(STORE_PDF).put(makePdfRecord(job));
+  } catch (error) {
+    /* Best-effort persistence. */
+  }
+}
+
+function deletePersistedPdfJob(id) {
+  if (!canPersistPdf()) return;
+  try {
+    const tx = state.db.transaction(STORE_PDF, 'readwrite');
+    tx.objectStore(STORE_PDF).delete(id);
+  } catch (error) {
+    /* Ignore storage errors. */
+  }
+}
+
+function clearPersistedPdfJobs() {
+  if (!state.dbAvailable || !state.db) return;
+  try {
+    const tx = state.db.transaction(STORE_PDF, 'readwrite');
+    tx.objectStore(STORE_PDF).clear();
+  } catch (error) {
+    /* Ignore storage errors. */
+  }
+}
+
+function readAllPdfRecords() {
+  return new Promise((resolve, reject) => {
+    if (!state.dbAvailable || !state.db) {
+      resolve([]);
+      return;
+    }
+    try {
+      const tx = state.db.transaction(STORE_PDF, 'readonly');
+      const request = tx.objectStore(STORE_PDF).getAll();
+      request.onsuccess = () => resolve(request.result || []);
+      request.onerror = () => reject(request.error || new Error('db-read-failed'));
+    } catch (error) {
+      reject(error);
+    }
+  });
+}
+
+function restorePdfRecord(record) {
+  if (!record || typeof record.id !== 'number' || !record.taskLabel) return null;
+  let status = 'queued';
+  let error = null;
+  let outputs = [];
+  if (record.status === 'done' && Array.isArray(record.outputs)) {
+    status = 'done';
+    outputs = record.outputs.filter((output) => output && output.blob).map((output) => ({
+      blob: output.blob,
+      name: output.name,
+      format: output.format || 'pdf',
+      size: output.size || output.blob.size || 0,
+      url: URL.createObjectURL(output.blob)
+    }));
+  } else if (record.status === 'error' && typeof record.error === 'string') {
+    status = 'error';
+    error = record.error;
+  }
+  return {
+    id: record.id,
+    taskLabel: record.taskLabel,
+    sourceName: record.sourceName || 'PDF',
+    inputLabel: record.inputLabel || '',
+    inputSize: Number(record.inputSize) || 0,
+    createdAt: Number.isFinite(record.createdAt) ? record.createdAt : Date.now(),
+    status,
+    error,
+    progress: status === 'done' ? 1 : 0,
+    outputs
+  };
+}
+
 export {
   readJSON,
   writeJSON,
@@ -287,5 +403,10 @@ export {
   replaceAllPersisted,
   clearPersistedJobs,
   readAllRecords,
-  restoreJobFromRecord
+  restoreJobFromRecord,
+  persistPdfJob,
+  deletePersistedPdfJob,
+  clearPersistedPdfJobs,
+  readAllPdfRecords,
+  restorePdfRecord
 };

@@ -1,4 +1,4 @@
-# LocalKit v0.6 screenshots
+# LocalKit v0.7 screenshots
 
 Screenshots of the current LocalKit build, captured in headless Chrome from the real app, with real generated media files and real in-browser conversions.
 
@@ -14,20 +14,20 @@ Screenshots of the current LocalKit build, captured in headless Chrome from the 
 
 | File | Size | What it shows |
 | --- | --- | --- |
-| `01-home-empty-desktop.png` | 1440×900 | Rounded `#1A1A1A` top bar, desktop rail (Shell v0.6), softened seal badge (`#1A1A1A` fill, `#333333` ring, white icon), **Nothing queued**, **+ Open tools** pill. Captured after a hard reload. |
+| `01-home-empty-desktop.png` | 1440×900 | Rounded `#1A1A1A` top bar, desktop rail, softened seal badge (`#1A1A1A` fill, `#333333` ring, white icon), **Nothing queued**, **+ Open tools** pill. Captured after a hard reload. |
 | `01-home-empty-mobile.png` | 390×844 | Mobile sticky top bar, seal badge, empty text, **+ Open tools** pill, 3-item bottom pill bar. |
 
 ### 02 — Tools grid, master order
 
 | File | Size | What it shows |
 | --- | --- | --- |
-| `02-tools-top-desktop.png` | 1440×900 | **Your tools** with the top-left back icon. Quick actions: **Convert Audio** hero, **Video to Audio**, **Convert Image**. Then **Convert**: Video to Video, Video to GIF, PDF Toolkit, Document Converter, Office ↔ PDF. |
-| `02-tools-bottom-desktop.png` | 1440×900 | End of the grid: **Enhance**, **EXIF & Metadata** (Edit Metadata first, Media info wide), and **Files & Utilities** (Batch Rename, Duplicate Finder, Checksum (SHA-256), Archive (Zip / 7z), OCR). All placeholders carry a **Soon** pill. |
-| `02-tools-full-desktop.png` | 1440×2158 (full-page extra) | Complete desktop grid: 24 cards, 9 with Soon pills. |
+| `02-tools-top-desktop.png` | 1440×900 | **Your tools** with the top-left back icon. Quick actions: **Convert Audio** hero, **Video to Audio**, **Convert Image**. Then **Convert**: Video to Video, Video to GIF, **PDF Toolkit** (working, no Soon pill), Document Converter (Soon), Office ↔ PDF (Soon). |
+| `02-tools-bottom-desktop.png` | 1440×900 | End of the grid: **Enhance**, **EXIF & Metadata** (Edit Metadata first, Media info wide), and **Files & Utilities** (Batch Rename, Duplicate Finder, Checksum (SHA-256), Archive (Zip / 7z), OCR). Placeholder cards carry a **Soon** pill. |
+| `02-tools-full-desktop.png` | 1440×2158 (full-page extra) | Complete desktop grid: 24 cards, **16 working tools and 8 Soon placeholders**. PDF Toolkit has no Soon pill. |
 | `02-tools-top-mobile.png` | 390×844 | Mobile top: hero card, Video to Audio, Convert Image. Tab bar hidden; flat secondary **‹ Tools** pill (`#1A1A1A`, 1px `#333333` border, no shadow). |
-| `02-tools-middle-mobile.png` | 390×844 | Scrolled: Convert and Enhance cards. |
+| `02-tools-middle-mobile.png` | 390×844 | Scrolled: **Convert** cards with PDF Toolkit active and no Soon pill, plus Document Converter and Office ↔ PDF Soon pills and start of Enhance. |
 | `02-tools-bottom-mobile.png` | 390×844 | Scrolled to the end. The flat secondary **‹ Tools** pill sits on its soft backdrop, clear of the last OCR card. |
-| `02-tools-full-mobile.png` | 390×2130 (full-page extra) | Complete mobile grid. |
+| `02-tools-full-mobile.png` | 390×2130 (full-page extra) | Complete mobile grid: 24 cards, 16 working and 8 Soon. |
 
 ### 03 — Library empty
 
@@ -116,34 +116,53 @@ Screenshots of the current LocalKit build, captured in headless Chrome from the 
 | `12-queue-empty-image-desktop.png` | 1440×900 | Empty queue after opening **Convert Image**: “Add images from the Convert screen.” / “Convert images to get started.” / **Go to Convert** routes to Convert Image. |
 | `12-queue-empty-image-mobile.png` | 390×844 | Same Image empty context on mobile. |
 
-### 13 — Coming soon placeholder
+### 14 — PDF Toolkit workspace
 
 | File | Size | What it shows |
 | --- | --- | --- |
-| `13-coming-soon-pdf-toolkit-desktop.png` | 1440×900 | **PDF Toolkit — Coming soon**: centered `#1A1A1A` badge, **Soon** pill (`#333333` / `#D9D9D9`), one-line description, **‹ Back to tools** button. Crumb reads PDF Toolkit; hash is `#soon-pdf-toolkit`. |
-| `13-coming-soon-pdf-toolkit-mobile.png` | 390×844 | Same screen on mobile. |
+| `14-pdf-pages-full-desktop.png` | 1440×1837 (full-page extra) | Whole **Pages** tab with a real 4-page PDF: header and subtitle, five-tab segmented bar with Tab Pill Glide, drop zone, document pill, page summary “4 of 4 pages kept · 1 selected”, four grayscale thumbnails in `#1A1A1A` pill cards with `#6B6B6B` drag handles, page 2 selected (`#D9D9D9` fill with `#0B0B0B` text and **Active** / **Selected** tags), rotate/extract/hold-delete row, white **Save edited PDF** CTA, and empty History. |
+| `14-pdf-pages-desktop.png` | 1440×900 | Pages tab scrolled to the page cards: thumbnails, selection state, actions, CTA. |
+| `14-pdf-pages-mobile.png` | 390×844 | Mobile Pages tab scrolled to the page list, zero horizontal overflow. |
+| `14-pdf-merge-desktop.png` | 1440×900 | Merge tab with `sample.pdf` and `second.pdf`, drag handles, page-range fields, and **Merge PDFs** CTA. |
+| `14-pdf-split-desktop.png` | 1440×900 | Split tab with document pills, split modes, ranges `1-2, 3`, output name preview chips `sample-part-1.pdf` and `sample-part-2.pdf`, and **Split PDF** CTA. |
+| `14-pdf-security-desktop.png` | 1440×900 | Security tab with Add password / Remove password / Watermark / Compress actions, new-password field, AES-256 badge, and **Encrypt PDF** CTA. |
+| `14-pdf-extras-desktop.png` | 1440×900 | Extras tab with Photos to PDF / Export pages actions, two queued images, page size pills (A4 / Letter / Auto), max output size field, and **Create PDF from photos** CTA (partly in view). |
+
+### 15 — Active PDF job (real local compression)
+
+| File | Size | What it shows |
+| --- | --- | --- |
+| `15-pdf-active-cta-desktop.png` | 1440×900 | Real 10-page compression in progress: Button-to-Progress CTA with active job label, live percentage, and `#6B6B6B` track with white fill; Security pills dimmed while busy. Captured with CPU throttling so the active state is visible. |
+| `15-pdf-active-queue-desktop.png` | 1440×900 | Queue drawer open during the same PDF job: PDF queue card with **Converting**, progress bar, Queue counter 1, and disabled footer action **Processing PDF N%**. |
+
+### 16 — Completed PDF in Library
+
+| File | Size | What it shows |
+| --- | --- | --- |
+| `16-pdf-library-completed-desktop.png` | 1440×900 | Library after a hard refresh: `big-compressed.pdf` (PDF · 124 KB · from big.pdf) restored from IndexedDB with a Download pill; top-bar Queue counter 1. |
+
+### 17 — Home with a queued PDF job
+
+| File | Size | What it shows |
+| --- | --- | --- |
+| `17-home-pdf-queued-desktop.png` | 1440×900 | Home after a hard refresh: the empty state is fully hidden; the **PDF Toolkit** queue card is anchored at the top under the top bar, with the restored `big.pdf` job (**Done**, Compress · 71 KB → PDF), its Download pill, and **Open PDF Toolkit**. Queue counter 1. The floating **+ Open tools** pill is clear of the card. |
+| `17-home-pdf-queued-mobile.png` | 390×844 | Same PDF queue card on mobile Home, anchored at the top with no overlap from the floating pill or bottom tab bar. |
+
+_Numbers 13 (`13-coming-soon-pdf-toolkit-*.png`) were removed because PDF Toolkit is now a working workspace. The default static Coming soon partial now names Document Converter._
 
 ## Checks run with this capture set
 
-- **Hard refresh and first paint:** Home, Tools, Convert Image, Library, Settings, and `#soon-pdf-toolkit` at 1440 and 390 all pass a hard reload: one visible view, matching breadcrumb and hash, no error card, no footer error, no Convert Image bleed. A hard reload with the queue sheet open restores the sheet and Home.
-- **Tools grid:** 24 cards in the exact required order; section titles Convert / Enhance / EXIF & Metadata / Files & Utilities; 9 Soon placeholders (9 Soon pills); all cards selectable; no Pro text or locks. Mobile dock is fixed with a gradient backdrop; the floating pill sits 20 px above the safe area and the last card clears it at full scroll.
-- **Placeholders:** PDF Toolkit, Trim & Remove Silence, and OCR open the Coming soon view with the right title, icon, Soon pill, and Back to tools; PDF Toolkit survives a hard refresh; the only control is Back to tools.
-- **Queue sheet context:**
-  - Empty, Audio/Video active: “Add audio or video from the Convert screen.” / “Convert audio or video to get started.” / Go to Convert routes to the Audio/Video workspace.
-  - Empty, Image active: “Add images from the Convert screen.” / “Convert images to get started.” / Go to Convert routes to Convert Image.
-  - Empty, PDF Toolkit active: “Add PDFs from the PDF Toolkit.” / “Process PDFs to get started.” / Go to PDF Toolkit.
-  - AV items only: note “2 audio/video items in the queue.”, action **Open Audio / Video** routes to the workspace.
-  - Image + AV items (mixed): note “Files will appear here, even while you visit other sections.”, action **Go to active tool**.
-  - Image items with Image active: **Convert 2 images** runs the real conversion; then **All 2 converted** is disabled with a check icon and the footer note updates.
-  - Empty badge is `#1A1A1A`; disabled footer pill is flat `#333333` with `#D9D9D9` text; no horizontal overflow inside the sheet.
-- **Unified queue state:** the top-bar counter, Home, the Queue drawer, and Library read the same queue. Image-only, AV-only, mixed, and zero queues were checked: Home hides **Nothing queued** whenever any job exists, shows the right card per job type, and brings the empty state back only at 0. After a hard refresh the restored queue matches the counter and Home, and Library lists the same converted files.
-- **Dimensions and palette:** all 48 PNGs checked. 42 are exactly 1440×900 or 390×844. 6 are labeled full-page extras. Every pixel in every PNG has R = G = B (0 colored pixels).
+- **PDF operations (54/54 passed):** headless Chrome at 1440×900 with real local PDFs (`sample.pdf` 4 pages, `second.pdf` 2 pages, an encrypted fixture produced by the app, `big.pdf` 10 pages) and two PNGs checked by reloading each output blob with the vendored pdf-lib. Covered: Tools card active with no Soon pill (8 Soon pills remain); PDF header/subtitle and five tabs; Pages thumbnail count, `#1A1A1A` cards, selected `#D9D9D9`/`#0B0B0B`, active white outline, `#6B6B6B` drag handle, rotate 90°, drag reorder, hold delete, origin-aware page menu with hold delete, Save edited PDF (3 pages with rotation), Extract selected (1 page); Merge drag reorder and custom ranges (4 pages); Split custom ranges (2 outputs, 2 and 1 pages) and one PDF per page (4 outputs) with live name previews; AES-256 Add password (encrypted flag set, secret opens, wrong password rejected), encrypted file load into the workspace, hold-to-confirm **Remove password** (normal click ignored; output loads without a password, 4 pages); tiled watermark at 30%; strong compression; Photos to PDF (2 pages, under 5 MB); PNG export (2 outputs, real PNG signature); 11 jobs reflected in top-bar counter, drawer PDF cards/download pills, Home card, Library (16/16 outputs with Download pills), and History; hold clear queue resets PDF jobs and counter and switches Home/drawer copy to “Add PDFs from the PDF Toolkit.” / **Go to PDF Toolkit** / **Open PDF Toolkit** routing to `pdf`; Settings **Clear local data** clears PDF jobs, docs, images, and history; existing Image and Audio/Video workspaces still load; zero console or runtime errors.
+- **Clean-profile layout, persistence and capture (68/68 passed):** Tools grid shows PDF Toolkit without Soon (8 Soon pills); hard refresh restores a finished PDF job into Home, Queue drawer, and Library; service worker cache `localkit-shell-v0.7.0` is present; active compression shows real progress in the CTA and drawer; Home hides the empty state, anchors the PDF card 16 px below the top bar on desktop and 12 px on mobile, and the floating pill does not overlap the card; zero horizontal overflow at 1440×900 and 390×844 on Tools, every PDF tab, Library, Home, and Tools mobile middle; every new or updated PNG has exactly 0 colored pixels and the expected dimensions.
+- **Retained earlier checks:** the prior module screenshot sets (Home, Library, Settings, AV, Image, queue states) remain unchanged apart from the updated Tools grid images. Earlier runs checked real FFmpeg conversions, queue drawer behavior, hard-refresh first paint, and zero stray colors across all retained PNGs.
+- **Dimensions and palette:** all 58 PNGs checked. 51 are exactly 1440×900 or 390×844. 7 are full-page extras (`02-tools-full-desktop`, `02-tools-full-mobile`, `04-settings-full-desktop`, `04-settings-full-mobile`, `10-convert-image-full-desktop`, `10-convert-image-full-mobile`, `14-pdf-pages-full-desktop`). Every pixel in every PNG has R = G = B (0 colored pixels).
 
 ## Capture notes
 
 - Scrolled views are detail views of the same page.
-- Each flow used a fresh browser profile, so counters reset between runs. Desktop audio batch = 3 files, mobile = 2. Desktop video batch = 3 files, mobile = 2. Desktop image batch = 3 files, mobile = 2.
-- Fixtures: `podcast-intro.wav`, `voice-note.wav`, `ringtone-clip.wav`; `webinar-recording.mp4` (18 s), `product-demo.mp4` (12 s), `demo-reel.mp4` (12 s); `cover-photo.png`, `team-logo.png`, `screenshot-wide.png`. All are grayscale.
+- PDF flows used a fresh browser profile with cleared origin storage before the progress/Library/Home flow, so counters reset between runs.
+- Fixtures: PDFs `sample.pdf` (4 pages: One, Two, Three, Four), `second.pdf` (2 pages: Alpha, Beta), `encrypted.pdf` (AES-256 output of the app), and `big.pdf` (10 pages with a grayscale embedded image); images `icon-192.png` and `icon-512.png` are grayscale app icons.
 - The top bar is sticky on mobile, so scrolled mobile views show it at the top while content passes under it.
 - The disabled queue-sheet action pill uses flat `#333333` instead of opacity, so its pixels stay strictly gray.
-- Still images do not show motion. Tab Pill Glide, Toggle Squash, and Skeleton Handoff were checked through DOM state, not recorded.
+- Active PDF progress was captured with Chrome CPU throttling on a real 10-page compression job. No fake timers, mock progress, or staged UI states were used.
+- Still images do not show motion. Tab Pill Glide, Toggle Squash, and Skeleton Handoff were checked through DOM state and CSS, not recorded.

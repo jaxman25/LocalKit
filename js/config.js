@@ -13,8 +13,9 @@ export const STORAGE = {
   logs: 'localkit-logs-v1'
 };
 export const DB_NAME = 'localkit-db';
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 export const STORE = 'jobs';
+export const STORE_PDF = 'pdfJobs';
 
 export const FORMAT_ORDER = ['image/webp', 'image/png', 'image/jpeg'];
 export const FORMATS = {
@@ -50,6 +51,7 @@ export const TAB_PARENT = {
   inspector: 'home',
   convert: 'home',
   presets: 'settings',
+  pdf: 'home',
   soon: 'home'
 };
 export const VIEW_TITLES = {
@@ -61,9 +63,10 @@ export const VIEW_TITLES = {
   presets: 'Presets',
   inspector: 'Metadata',
   convert: 'Convert image',
+  pdf: 'PDF Toolkit',
   soon: 'Coming soon'
 };
-export const VIEWS = ['home', 'tools', 'av', 'library', 'settings', 'presets', 'inspector', 'convert', 'soon'];
+export const VIEWS = ['home', 'tools', 'av', 'library', 'settings', 'presets', 'inspector', 'convert', 'pdf', 'soon'];
 
 export const MIME_LABELS = {
   'image/png': 'PNG',
