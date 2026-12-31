@@ -52,6 +52,7 @@ export const TAB_PARENT = {
   convert: 'home',
   presets: 'settings',
   pdf: 'home',
+  utils: 'home',
   soon: 'home'
 };
 export const VIEW_TITLES = {
@@ -64,9 +65,10 @@ export const VIEW_TITLES = {
   inspector: 'Metadata',
   convert: 'Convert image',
   pdf: 'PDF Toolkit',
+  utils: 'Files & Utilities',
   soon: 'Coming soon'
 };
-export const VIEWS = ['home', 'tools', 'av', 'library', 'settings', 'presets', 'inspector', 'convert', 'pdf', 'soon'];
+export const VIEWS = ['home', 'tools', 'av', 'library', 'settings', 'presets', 'inspector', 'convert', 'pdf', 'utils', 'soon'];
 
 export const MIME_LABELS = {
   'image/png': 'PNG',

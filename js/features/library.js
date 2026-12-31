@@ -4,6 +4,7 @@ import { FORMATS } from '../config.js';
 import { state } from '../state.js';
 import { av } from '../av/state.js';
 import { pdf } from '../pdf/state.js';
+import { utils } from '../utils/state.js';
 import { dom, icon, formatBytes, plural } from '../dom.js';
 
 const VIDEO_OUT_EXT = new Set(['mp4', 'mkv', 'webm', 'mov', 'gif']);
@@ -59,6 +60,19 @@ function collectOutputs() {
         source: job.sourceName || 'PDF Toolkit',
         at: Number.isFinite(job.createdAt) ? job.createdAt : 0
       });
+    });
+  });
+
+  utils.outputs.forEach((output) => {
+    items.push({
+      key: `util-${output.id}-${output.url}`,
+      kind: output.kind || 'file-text',
+      name: output.name,
+      size: output.size || (output.blob ? output.blob.size : 0),
+      url: output.url,
+      format: output.format || 'FILE',
+      source: output.source || 'Files & Utilities',
+      at: Number.isFinite(output.at) ? output.at : 0
     });
   });
 

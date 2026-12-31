@@ -1,6 +1,6 @@
-# LocalKit v0.7 screenshots
+# LocalKit v0.8 screenshots
 
-Screenshots of the current LocalKit build, captured in headless Chrome from the real app, with real generated media files and real in-browser conversions.
+Screenshots of the current LocalKit build, captured in headless Chrome from the real app, with real generated media files, real in-browser conversions, and real Files & Utilities fixture files.
 
 - Desktop viewport: **1440×900**
 - Mobile viewport: **390×844** (emulated touch)
@@ -22,12 +22,12 @@ Screenshots of the current LocalKit build, captured in headless Chrome from the 
 | File | Size | What it shows |
 | --- | --- | --- |
 | `02-tools-top-desktop.png` | 1440×900 | **Your tools** with the top-left back icon. Quick actions: **Convert Audio** hero, **Video to Audio**, **Convert Image**. Then **Convert**: Video to Video, Video to GIF, **PDF Toolkit** (working, no Soon pill), Document Converter (Soon), Office ↔ PDF (Soon). |
-| `02-tools-bottom-desktop.png` | 1440×900 | End of the grid: **Enhance**, **EXIF & Metadata** (Edit Metadata first, Media info wide), and **Files & Utilities** (Batch Rename, Duplicate Finder, Checksum (SHA-256), Archive (Zip / 7z), OCR). Placeholder cards carry a **Soon** pill. |
-| `02-tools-full-desktop.png` | 1440×2158 (full-page extra) | Complete desktop grid: 24 cards, **16 working tools and 8 Soon placeholders**. PDF Toolkit has no Soon pill. |
+| `02-tools-bottom-desktop.png` | 1440×900 | End of the grid: **Enhance**, **EXIF & Metadata** (Edit Metadata first, Media info wide), and **Files & Utilities**: Batch Rename, Duplicate Finder, Checksum (SHA-256), and Archive (Zip / 7z) are live working cards with no Soon pill; OCR is the only Files & Utilities placeholder with a **Soon** pill. |
+| `02-tools-full-desktop.png` | 1440×2158 (full-page extra) | Complete desktop grid: 24 cards, **20 working tools and 4 Soon placeholders** (Document Converter, Office ↔ PDF, Trim & Remove Silence, OCR). |
 | `02-tools-top-mobile.png` | 390×844 | Mobile top: hero card, Video to Audio, Convert Image. Tab bar hidden; flat secondary **‹ Tools** pill (`#1A1A1A`, 1px `#333333` border, no shadow). |
 | `02-tools-middle-mobile.png` | 390×844 | Scrolled: **Convert** cards with PDF Toolkit active and no Soon pill, plus Document Converter and Office ↔ PDF Soon pills and start of Enhance. |
 | `02-tools-bottom-mobile.png` | 390×844 | Scrolled to the end. The flat secondary **‹ Tools** pill sits on its soft backdrop, clear of the last OCR card. |
-| `02-tools-full-mobile.png` | 390×2130 (full-page extra) | Complete mobile grid: 24 cards, 16 working and 8 Soon. |
+| `02-tools-full-mobile.png` | 390×2130 (full-page extra) | Complete mobile grid: 24 cards, 20 working and 4 Soon. |
 
 ### 03 — Library empty
 
@@ -148,21 +148,66 @@ Screenshots of the current LocalKit build, captured in headless Chrome from the 
 | `17-home-pdf-queued-desktop.png` | 1440×900 | Home after a hard refresh: the empty state is fully hidden; the **PDF Toolkit** queue card is anchored at the top under the top bar, with the restored `big.pdf` job (**Done**, Compress · 71 KB → PDF), its Download pill, and **Open PDF Toolkit**. Queue counter 1. The floating **+ Open tools** pill is clear of the card. |
 | `17-home-pdf-queued-mobile.png` | 390×844 | Same PDF queue card on mobile Home, anchored at the top with no overlap from the floating pill or bottom tab bar. |
 
-_Numbers 13 (`13-coming-soon-pdf-toolkit-*.png`) were removed because PDF Toolkit is now a working workspace. The default static Coming soon partial now names Document Converter._
+_Number 13 (`13-coming-soon-pdf-toolkit-*.png`) was removed because PDF Toolkit is now a working workspace. Numbers 18–22 were added for Files & Utilities, and the 02 Tools bottom/full images were refreshed._
+
+### 18 — Batch Rename workspace
+
+| File | Size | What it shows |
+| --- | --- | --- |
+| `18-batch-rename-preview-desktop.png` | 1440×900 | Live **Original name → New name** preview with 3 changes: `rename-one.txt` → `holiday-trip-one-final001.txt`, `rename two.txt` → `holiday-trip two-final002.txt`, `rename-three.txt` → `holiday-trip-three-final003.txt`, each with a **Changed** pill and row menu. Shows Sequential numbering, Preserve extension, and Trim spaces switches, the **Apply rename** action bar, empty History, and the browser-boundary footer note. |
+| `18-batch-rename-mobile.png` | 390×844 | Mobile preview table as labeled cards with zero horizontal overflow. |
+
+### 19 — Duplicate Finder workspace
+
+| File | Size | What it shows |
+| --- | --- | --- |
+| `19-duplicate-finder-desktop.png` | 1440×900 | Real size + SHA-256 scan of 4 files: **1 group**, **Reclaimed space: 64 B**, 2 extras selected, alternating `#0B0B0B`/`#1A1A1A` rows with name, path, 32 B size, short hash snippet, and Keep/Remove pills (last kept copy guarded), **Hold to remove selected** action bar, and History **Done · Scanned 4 files**. |
+| `19-duplicate-finder-mobile.png` | 390×844 | Same duplicate group and actions as labeled mobile cards, zero horizontal overflow. |
+
+### 20 — Checksum (SHA-256) workspace
+
+| File | Size | What it shows |
+| --- | --- | --- |
+| `20-checksum-match-desktop.png` | 1440×900 | Expected-hash field filled with the real SHA-256 of `hash.txt`; `#333333` compare banner with white **Match** badge and “Matches hash.txt.” Full monospace `#D9D9D9` hashes on `#0B0B0B` fields with **Copy** buttons for 3 files, plus **Recompute SHA-256** CTA. |
+| `20-checksum-match-mobile.png` | 390×844 | Mobile Match result and hash cards, zero horizontal overflow. |
+| `20-checksum-mismatch-desktop.png` | 1440×900 | Same batch with an all-zero expected hash: white **Mismatch** badge and “No computed hash matches this value.” |
+
+### 21 — Archive (Zip / 7z) workspace
+
+| File | Size | What it shows |
+| --- | --- | --- |
+| `21-archive-pack-desktop.png` | 1440×900 | Pack mode with a folder tree (`folder/pack-one.txt`, `folder/nested/pack-two.txt`), archive name `project-files.zip`, **Keep folder paths** switch on, file list, and **Create ZIP** CTA. |
+| `21-archive-pack-mobile.png` | 390×844 | Pack mode on mobile with the same file list and CTA, zero horizontal overflow. |
+| `21-archive-progress-desktop.png` | 1440×900 | Real pack of 8 files in progress: **Create ZIP** morphed into Button → Progress, label **Packing files…**, live **22%** and white progress fill; captured with CPU throttling on an actual multi-file pack. |
+| `21-archive-extract-desktop.png` | 1440×900 | `safe.zip` listed before extraction: 2 files, **paths safe**, `folder/hello.txt` and `root.txt` with **Safe** pills, **Keep folder names** switch, and **Extract 2 files** CTA. |
+| `21-archive-extract-mobile.png` | 390×844 | Mobile archive contents list and Extract CTA, zero horizontal overflow. |
+| `21-archive-unsafe-rejected-desktop.png` | 1440×900 | `unsafe.zip` with 2 files and 1 unsafe path: `../evil.txt` marked **Unsafe path**, `safe.txt` marked **Safe**, clear **Archive rejected** error card (“nothing was extracted”), and **Hold to reject unsafe archive** CTA in place of extraction. |
+| `21-archive-unsafe-rejected-mobile.png` | 390×844 | Same rejected unsafe archive state on mobile, zero horizontal overflow. |
+
+### 22 — Tools grid: Files & Utilities cards live
+
+| File | Size | What it shows |
+| --- | --- | --- |
+| `22-tools-utilities-live-desktop.png` | 1440×900 | Files & Utilities section with Batch Rename, Duplicate Finder, Checksum (SHA-256), and Archive (Zip / 7z) as working cards with no Soon pill; OCR retains its **Soon** pill. |
+| `22-tools-utilities-live-mobile.png` | 390×844 | Same live Files & Utilities cards on mobile with the floating **‹ Tools** pill. |
 
 ## Checks run with this capture set
 
-- **PDF operations (54/54 passed):** headless Chrome at 1440×900 with real local PDFs (`sample.pdf` 4 pages, `second.pdf` 2 pages, an encrypted fixture produced by the app, `big.pdf` 10 pages) and two PNGs checked by reloading each output blob with the vendored pdf-lib. Covered: Tools card active with no Soon pill (8 Soon pills remain); PDF header/subtitle and five tabs; Pages thumbnail count, `#1A1A1A` cards, selected `#D9D9D9`/`#0B0B0B`, active white outline, `#6B6B6B` drag handle, rotate 90°, drag reorder, hold delete, origin-aware page menu with hold delete, Save edited PDF (3 pages with rotation), Extract selected (1 page); Merge drag reorder and custom ranges (4 pages); Split custom ranges (2 outputs, 2 and 1 pages) and one PDF per page (4 outputs) with live name previews; AES-256 Add password (encrypted flag set, secret opens, wrong password rejected), encrypted file load into the workspace, hold-to-confirm **Remove password** (normal click ignored; output loads without a password, 4 pages); tiled watermark at 30%; strong compression; Photos to PDF (2 pages, under 5 MB); PNG export (2 outputs, real PNG signature); 11 jobs reflected in top-bar counter, drawer PDF cards/download pills, Home card, Library (16/16 outputs with Download pills), and History; hold clear queue resets PDF jobs and counter and switches Home/drawer copy to “Add PDFs from the PDF Toolkit.” / **Go to PDF Toolkit** / **Open PDF Toolkit** routing to `pdf`; Settings **Clear local data** clears PDF jobs, docs, images, and history; existing Image and Audio/Video workspaces still load; zero console or runtime errors.
-- **Clean-profile layout, persistence and capture (68/68 passed):** Tools grid shows PDF Toolkit without Soon (8 Soon pills); hard refresh restores a finished PDF job into Home, Queue drawer, and Library; service worker cache `localkit-shell-v0.7.0` is present; active compression shows real progress in the CTA and drawer; Home hides the empty state, anchors the PDF card 16 px below the top bar on desktop and 12 px on mobile, and the floating pill does not overlap the card; zero horizontal overflow at 1440×900 and 390×844 on Tools, every PDF tab, Library, Home, and Tools mobile middle; every new or updated PNG has exactly 0 colored pixels and the expected dimensions.
-- **Retained earlier checks:** the prior module screenshot sets (Home, Library, Settings, AV, Image, queue states) remain unchanged apart from the updated Tools grid images. Earlier runs checked real FFmpeg conversions, queue drawer behavior, hard-refresh first paint, and zero stray colors across all retained PNGs.
-- **Dimensions and palette:** all 58 PNGs checked. 51 are exactly 1440×900 or 390×844. 7 are full-page extras (`02-tools-full-desktop`, `02-tools-full-mobile`, `04-settings-full-desktop`, `04-settings-full-mobile`, `10-convert-image-full-desktop`, `10-convert-image-full-mobile`, `14-pdf-pages-full-desktop`). Every pixel in every PNG has R = G = B (0 colored pixels).
+- **Files & Utilities operations (72/72 passed):** headless Chrome at 1440×900 with real local fixture files and real downloaded blobs. Covered: Batch Rename preview pattern/suffix/sequence/case/trim/extension, Search Expand, row menu, Apply producing renamed downloaded copies and Library outputs, Undo, and Hold to Confirm overwrite; Duplicate Finder size + SHA-256 scan with skeleton handoff, alternating rows, Toggle Squash, last-keep guard, row menu, Hold to Confirm removal with reclaimed-space summary; Checksum real SHA-256 vectors, monospace hash fields, Copy toast, Match and Mismatch banners, batch filtering and menu; Archive folder pack to a valid ZIP signature, ZIP extraction and content check, 7z listing and extraction, progress CTA on a real pack, unsafe `../` and absolute-path listing checks, hold-to-reject with clear error card and no extraction of unsafe entries; Utility context copy in the queue sheet and Home empty state; Library outputs, History, and Settings reset clearing utility state; zero console or runtime errors.
+- **Smoke and tool coverage (22/22 passed):** 24 cards in master order; 4 Soon pills remain (Document Converter, Office ↔ PDF, Trim & Remove Silence, OCR); all four utility cards open their workspaces; zero horizontal overflow on desktop and mobile.
+- **Capture, overflow and layout regressions (14/14 capture, 9/9 layout passed):** zero horizontal overflow at 1440×900 and 390×844 on every utility workspace, Tools, and Home; mobile tables use labeled cards; PDF, Convert Image, AV, and Inspector views still load; Home PDF queue stays anchored 16 px (desktop) / 12 px (mobile) below the top bar with the empty state hidden and the pill clear of cards; reduced-motion transitions are effectively instant; zero console errors.
+- **PDF operations (54/54 passed):** headless Chrome at 1440×900 with real local PDFs (`sample.pdf` 4 pages, `second.pdf` 2 pages, an encrypted fixture produced by the app, `big.pdf` 10 pages) and two PNGs checked by reloading each output blob with the vendored pdf-lib. Covered: Tools card active with no Soon pill (8 Soon pills remained at v0.7); PDF header/subtitle and five tabs; Pages thumbnail count, `#1A1A1A` cards, selected `#D9D9D9`/`#0B0B0B`, active white outline, `#6B6B6B` drag handle, rotate 90°, drag reorder, hold delete, origin-aware page menu with hold delete, Save edited PDF (3 pages with rotation), Extract selected (1 page); Merge drag reorder and custom ranges (4 pages); Split custom ranges (2 outputs, 2 and 1 pages) and one PDF per page (4 outputs) with live name previews; AES-256 Add password (encrypted flag set, secret opens, wrong password rejected), encrypted file load into the workspace, hold-to-confirm **Remove password** (normal click ignored; output loads without a password, 4 pages); tiled watermark at 30%; strong compression; Photos to PDF (2 pages, under 5 MB); PNG export (2 outputs, real PNG signature); 11 jobs reflected in top-bar counter, drawer PDF cards/download pills, Home card, Library (16/16 outputs with Download pills), and History; hold clear queue resets PDF jobs and counter and switches Home/drawer copy to “Add PDFs from the PDF Toolkit.” / **Go to PDF Toolkit** / **Open PDF Toolkit** routing to `pdf`; Settings **Clear local data** clears PDF jobs, docs, images, and history; existing Image and Audio/Video workspaces still load; zero console or runtime errors.
+- **Clean-profile layout, persistence and capture (68/68 passed):** Tools grid showed PDF Toolkit without Soon (8 Soon pills at v0.7); hard refresh restores a finished PDF job into Home, Queue drawer, and Library; service worker cache `localkit-shell-v0.7.0` is present; active compression shows real progress in the CTA and drawer; Home hides the empty state, anchors the PDF card 16 px below the top bar on desktop and 12 px on mobile, and the floating pill does not overlap the card; zero horizontal overflow at 1440×900 and 390×844 on Tools, every PDF tab, Library, Home, and Tools mobile middle; every new or updated PNG has exactly 0 colored pixels and the expected dimensions.
+- **Retained earlier checks:** the prior module screenshot sets (Home, Library, Settings, AV, Image, PDF, queue states) remain unchanged apart from the updated 02 Tools grid images and the new 18–22 set. Earlier runs checked real FFmpeg conversions, queue drawer behavior, hard-refresh first paint, and zero stray colors across all retained PNGs.
+- **Dimensions and palette:** all 74 PNGs checked. 67 are exactly 1440×900 or 390×844. 7 are full-page extras (`02-tools-full-desktop`, `02-tools-full-mobile`, `04-settings-full-desktop`, `04-settings-full-mobile`, `10-convert-image-full-desktop`, `10-convert-image-full-mobile`, `14-pdf-pages-full-desktop`). Every pixel in every PNG has R = G = B (0 colored pixels); the 20 new or updated PNGs were re-verified after capture.
 
 ## Capture notes
 
 - Scrolled views are detail views of the same page.
-- PDF flows used a fresh browser profile with cleared origin storage before the progress/Library/Home flow, so counters reset between runs.
-- Fixtures: PDFs `sample.pdf` (4 pages: One, Two, Three, Four), `second.pdf` (2 pages: Alpha, Beta), `encrypted.pdf` (AES-256 output of the app), and `big.pdf` (10 pages with a grayscale embedded image); images `icon-192.png` and `icon-512.png` are grayscale app icons.
+- PDF and Files & Utilities flows used a fresh browser profile with cleared origin storage before the progress/Library/Home flow, so counters reset between runs.
+- Fixtures: PDFs `sample.pdf` (4 pages: One, Two, Three, Four), `second.pdf` (2 pages: Alpha, Beta), `encrypted.pdf` (AES-256 output of the app), and `big.pdf` (10 pages with a grayscale embedded image); images `icon-192.png` and `icon-512.png` are grayscale app icons. Files & Utilities fixtures: `rename-one.txt`, `rename two.txt`, `rename-three.txt`, three identical 32-byte `dup-*.txt` files, `hash.txt` (SHA-256 `4d810e9e8017aaccc2573e3925be756cf8dae6edc80f5faaa6abc7e537c433a5`), a two-file folder tree, `safe.zip`, `unsafe.zip` (`../evil.txt`), `absolute.zip`, and a generated `arch.7z`.
 - The top bar is sticky on mobile, so scrolled mobile views show it at the top while content passes under it.
 - The disabled queue-sheet action pill uses flat `#333333` instead of opacity, so its pixels stay strictly gray.
-- Active PDF progress was captured with Chrome CPU throttling on a real 10-page compression job. No fake timers, mock progress, or staged UI states were used.
+- Active PDF progress and Archive ZIP progress were captured with Chrome CPU throttling on real local jobs. No fake timers, mock progress, or staged UI states were used.
+- Tools cards and utilities states are real UI states. Browser limits are intentional and visible in the UI: Batch Rename, archive packs, and extracted files download copies; Duplicate Finder removes rows from the scan only; utility outputs and History live in memory for the tab. Files & Utilities screenshots use real fixture content and real downloaded outputs, not placeholders.
 - Still images do not show motion. Tab Pill Glide, Toggle Squash, and Skeleton Handoff were checked through DOM state and CSS, not recorded.

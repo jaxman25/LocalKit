@@ -545,6 +545,12 @@ function syncHomeEmptyCopy(ctx) {
       pill.dataset.viewLink = 'pdf';
       if (pillLabel) pillLabel.textContent = 'Open PDF Toolkit';
     }
+  } else if (ctx.type === 'utility') {
+    if (sub) sub.textContent = ctx.empty;
+    if (pill) {
+      pill.dataset.viewLink = 'utils';
+      if (pillLabel) pillLabel.textContent = `Open ${ctx.title}`;
+    }
   } else {
     if (sub) sub.textContent = 'Tap Open tools to convert audio or video.';
     if (pill) {

@@ -1,0 +1,443 @@
+<section class="view utils-view" data-view="utils" id="view-utils" hidden aria-labelledby="utilsTitle">
+  <header class="subpage-head av-head">
+    <button type="button" class="icon-btn back-btn" data-view-link="tools" aria-label="Back to Your tools">
+      <svg class="icon" aria-hidden="true"><use href="#icon-chevron-left"></use></svg>
+    </button>
+    <div class="subpage-head-copy">
+      <p class="eyebrow" id="utilsEyebrow">Files &amp; Utilities · Free</p>
+      <h1 id="utilsTitle" class="subpage-title">Batch Rename</h1>
+      <p class="subpage-lede" id="utilsLede">Rename many files at once with patterns, numbering, and a live preview.</p>
+    </div>
+  </header>
+
+  <!-- Batch Rename -->
+  <section class="utils-panel" id="utilsPanelRename" data-utils-panel="batch-rename">
+    <section class="card drop-card utils-drop-card" aria-label="Add files to rename">
+      <button type="button" class="dropzone av-dropzone utils-dropzone" id="renameDropzone" aria-label="Add files to rename: drop files or a folder here or press to choose files">
+        <span class="drop-icon" aria-hidden="true"><svg class="icon"><use href="#icon-edit"></use></svg></span>
+        <span class="drop-title av-drop-title">Drop files or a folder here</span>
+        <span class="drop-sub">or choose files or a folder from your device. Nothing is uploaded.</span>
+        <span class="drop-browse"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>Choose files</span>
+        <span class="drop-hint">Any file type · up to 40 files · 40 MB each</span>
+      </button>
+      <div class="utils-choose-row">
+        <button type="button" class="btn btn--small btn--soft" id="renameChooseFiles"><svg class="icon" aria-hidden="true"><use href="#icon-folder"></use></svg>Choose files</button>
+        <button type="button" class="btn btn--small btn--soft" id="renameChooseFolder"><svg class="icon" aria-hidden="true"><use href="#icon-folder"></use></svg>Choose folder</button>
+        <span class="field-help" id="renameDropHelp">Applied renames download as renamed copies. Nothing is written to your drive.</span>
+      </div>
+      <input class="visually-hidden" type="file" id="renameFileInput" multiple>
+      <input class="visually-hidden" type="file" id="renameFolderInput" webkitdirectory multiple>
+    </section>
+
+    <section class="card av-options-card utils-card">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Pattern</p>
+          <h2>Build new names</h2>
+        </div>
+        <span class="badge" id="renameBadge">0 files</span>
+      </div>
+      <p class="av-helper">Set a prefix, suffix, find/replace, case, and numbering. The preview updates as you type.</p>
+      <div class="utils-field-grid">
+        <label class="field">
+          <span class="field-label">Prefix</span>
+          <input class="text-input" type="text" id="renamePrefix" placeholder="e.g. holiday-" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field">
+          <span class="field-label">Suffix</span>
+          <input class="text-input" type="text" id="renameSuffix" placeholder="e.g. -final" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field">
+          <span class="field-label">Find</span>
+          <input class="text-input" type="text" id="renameFind" placeholder="Text to replace" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field">
+          <span class="field-label">Replace with</span>
+          <input class="text-input" type="text" id="renameReplace" placeholder="New text" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field">
+          <span class="field-label">Start number</span>
+          <input class="text-input" type="number" id="renameStart" min="1" max="9999" step="1" value="1" inputmode="numeric">
+        </label>
+        <div class="field">
+          <span class="field-label">Letter case</span>
+          <div class="pill-selector" id="renameCase" role="radiogroup" aria-label="Letter case">
+            <button type="button" role="radio" aria-checked="true" class="is-active" data-rename-case="keep">Keep</button>
+            <button type="button" role="radio" aria-checked="false" data-rename-case="lower">lowercase</button>
+            <button type="button" role="radio" aria-checked="false" data-rename-case="upper">UPPERCASE</button>
+          </div>
+        </div>
+      </div>
+      <div class="utils-toggle-grid">
+        <div class="utils-toggle-row">
+          <span class="utils-toggle-copy"><strong>Sequential numbering</strong><small>Adds 001, 002, 003… after the suffix.</small></span>
+          <button type="button" class="switch is-on" id="renameNumberingToggle" role="switch" aria-checked="true" aria-label="Add sequential numbering"><span class="switch-knob" aria-hidden="true"></span></button>
+        </div>
+        <div class="utils-toggle-row">
+          <span class="utils-toggle-copy"><strong>Preserve extension</strong><small>Keep each file extension unchanged.</small></span>
+          <button type="button" class="switch is-on" id="renamePreserveToggle" role="switch" aria-checked="true" aria-label="Preserve extension"><span class="switch-knob" aria-hidden="true"></span></button>
+        </div>
+        <div class="utils-toggle-row">
+          <span class="utils-toggle-copy"><strong>Trim spaces</strong><small>Remove spaces from the start and end.</small></span>
+          <button type="button" class="switch is-on" id="renameTrimToggle" role="switch" aria-checked="true" aria-label="Trim spaces"><span class="switch-knob" aria-hidden="true"></span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card utils-card">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Preview</p>
+          <h2>Original name → New name</h2>
+        </div>
+        <span class="badge" id="renamePreviewBadge">0 names</span>
+      </div>
+      <div class="utils-table-toolbar">
+        <span class="field-help" id="renamePreviewNote">Add files to see the new names.</span>
+        <div class="utils-search" id="renameSearchWrap">
+          <input class="utils-search-input" id="renameSearch" type="search" placeholder="Filter names" aria-label="Filter rename preview" autocomplete="off" spellcheck="false" tabindex="-1">
+          <button type="button" class="icon-btn utils-search-btn" id="renameSearchBtn" aria-label="Filter rename preview" aria-expanded="false" aria-controls="renameSearch">
+            <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+          </button>
+        </div>
+      </div>
+      <div class="utils-table-wrap">
+        <table class="utils-table" id="renameTable">
+          <thead>
+            <tr><th scope="col">Original name</th><th scope="col">New name</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+          </thead>
+          <tbody id="renamePreviewBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="card action-bar av-action-bar utils-action-bar">
+      <p class="action-note" id="renameActionNote" role="status" aria-live="polite">Add files to preview new names.</p>
+      <div class="utils-action-buttons">
+        <button type="button" class="btn btn--small btn--soft" id="renameUndoBtn" hidden><svg class="icon" aria-hidden="true"><use href="#icon-chevron-left"></use></svg>Undo last rename</button>
+        <button type="button" class="hold-btn" id="renameOverwriteHold" hidden><span class="hold-fill" aria-hidden="true"></span><span class="hold-label" id="renameOverwriteLabel">Hold to overwrite</span></button>
+        <button type="button" class="btn btn--primary" id="renameApplyBtn" disabled><span class="btn-label"><svg class="icon btn-icon" aria-hidden="true"><use href="#icon-check"></use></svg><span id="renameApplyLabel">Apply rename</span></span></button>
+      </div>
+    </div>
+
+    <section class="card utils-result-card" id="renameResult" hidden aria-live="polite">
+      <div class="card-head">
+        <div><p class="eyebrow">Result</p><h2 id="renameResultTitle">Renamed copies ready</h2></div>
+        <span class="badge" id="renameResultBadge">0 files</span>
+      </div>
+      <p class="av-helper" id="renameResultNote"></p>
+      <div class="utils-output-links" id="renameResultLinks"></div>
+    </section>
+  </section>
+
+  <!-- Duplicate Finder -->
+  <section class="utils-panel" id="utilsPanelDupes" data-utils-panel="duplicate-finder" hidden>
+    <section class="card drop-card utils-drop-card" aria-label="Add files or a folder to scan">
+      <button type="button" class="dropzone av-dropzone utils-dropzone" id="dupesDropzone" aria-label="Add files or a folder to scan: drop here or press to choose files">
+        <span class="drop-icon" aria-hidden="true"><svg class="icon"><use href="#icon-copy"></use></svg></span>
+        <span class="drop-title av-drop-title">Drop a folder or files here</span>
+        <span class="drop-sub">or choose files or a folder. Scanning compares size first, then SHA-256 locally.</span>
+        <span class="drop-browse"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>Choose files</span>
+        <span class="drop-hint">Any file type · up to 40 files · 40 MB each</span>
+      </button>
+      <div class="utils-choose-row">
+        <button type="button" class="btn btn--small btn--soft" id="dupesChooseFiles"><svg class="icon" aria-hidden="true"><use href="#icon-folder"></use></svg>Choose files</button>
+        <button type="button" class="btn btn--small btn--soft" id="dupesChooseFolder"><svg class="icon" aria-hidden="true"><use href="#icon-folder"></use></svg>Choose folder</button>
+        <span class="field-help" id="dupesDropHelp">Browser apps cannot delete files on disk. Selected copies are removed from this scan and marked as reclaimed.</span>
+      </div>
+      <input class="visually-hidden" type="file" id="dupesFileInput" multiple>
+      <input class="visually-hidden" type="file" id="dupesFolderInput" webkitdirectory multiple>
+    </section>
+
+    <section class="card utils-card">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Duplicates</p>
+          <h2>Identical files by content</h2>
+        </div>
+        <span class="badge" id="dupesBadge">Not scanned</span>
+      </div>
+      <p class="av-helper">Each group has the same size and SHA-256 hash. One copy stays as Keep by default. Change any row to Keep or Remove, then hold the remove button.</p>
+      <div class="av-empty" id="dupesEmpty">
+        <span class="av-empty-icon" aria-hidden="true"><svg class="icon"><use href="#icon-copy"></use></svg></span>
+        <p><strong>No files scanned yet.</strong><br>Drop a folder or choose files above to find duplicates.</p>
+      </div>
+      <div id="dupesResultsWrap" hidden>
+        <div class="utils-summary" id="dupesSummary" hidden>
+          <span class="utils-summary-icon" aria-hidden="true"><svg class="icon"><use href="#icon-layers"></use></svg></span>
+          <div><strong id="dupesSummaryTitle">Reclaimed space</strong><p id="dupesSummaryText"></p></div>
+        </div>
+        <div class="utils-table-toolbar">
+          <span class="field-help" id="dupesFilterNote">0 groups</span>
+          <div class="utils-search" id="dupesSearchWrap">
+            <input class="utils-search-input" id="dupesSearch" type="search" placeholder="Filter duplicates" aria-label="Filter duplicate table" autocomplete="off" spellcheck="false" tabindex="-1">
+            <button type="button" class="icon-btn utils-search-btn" id="dupesSearchBtn" aria-label="Filter duplicate table" aria-expanded="false" aria-controls="dupesSearch">
+              <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+            </button>
+          </div>
+        </div>
+        <div class="utils-table-wrap">
+          <table class="utils-table utils-table--dupes" id="dupesTable">
+            <thead>
+              <tr><th scope="col">Group</th><th scope="col">File</th><th scope="col">Path</th><th scope="col">Size</th><th scope="col">SHA-256</th><th scope="col">Choice</th></tr>
+            </thead>
+            <tbody id="dupesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div class="card action-bar av-action-bar utils-action-bar">
+      <p class="action-note" id="dupesActionNote" role="status" aria-live="polite">Add files to scan for duplicates.</p>
+      <div class="utils-action-buttons">
+        <button type="button" class="hold-btn" id="dupesRemoveHold" disabled><span class="hold-fill" aria-hidden="true"></span><span class="hold-label" id="dupesRemoveLabel">Hold to remove selected</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Checksum -->
+  <section class="utils-panel" id="utilsPanelChecksum" data-utils-panel="checksum" hidden>
+    <section class="card drop-card utils-drop-card" aria-label="Add files for checksums">
+      <button type="button" class="dropzone av-dropzone utils-dropzone" id="checksumDropzone" aria-label="Add files for checksums: drop here or press to choose files">
+        <span class="drop-icon" aria-hidden="true"><svg class="icon"><use href="#icon-hash"></use></svg></span>
+        <span class="drop-title av-drop-title">Drop files here</span>
+        <span class="drop-sub">or choose files or a folder. SHA-256 is computed in this tab.</span>
+        <span class="drop-browse"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>Choose files</span>
+        <span class="drop-hint">Any file type · up to 40 files · 40 MB each</span>
+      </button>
+      <div class="utils-choose-row">
+        <button type="button" class="btn btn--small btn--soft" id="checksumChooseFiles"><svg class="icon" aria-hidden="true"><use href="#icon-folder"></use></svg>Choose files</button>
+        <button type="button" class="btn btn--small btn--soft" id="checksumChooseFolder"><svg class="icon" aria-hidden="true"><use href="#icon-folder"></use></svg>Choose folder</button>
+        <span class="field-help" id="checksumDropHelp">Hashes are computed locally. Nothing leaves this device.</span>
+      </div>
+      <input class="visually-hidden" type="file" id="checksumFileInput" multiple>
+      <input class="visually-hidden" type="file" id="checksumFolderInput" webkitdirectory multiple>
+    </section>
+
+    <section class="card utils-card">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Compare</p>
+          <h2>Expected SHA-256</h2>
+        </div>
+        <span class="badge" id="checksumBadge">0 files</span>
+      </div>
+      <p class="av-helper">Compute hashes for one or more files. Paste an expected hash to compare it with the computed results.</p>
+      <label class="field">
+        <span class="field-label">Paste expected hash</span>
+        <input class="text-input utils-hash-input" type="text" id="checksumExpected" placeholder="64-character SHA-256 hash" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="utils-compare-banner" id="checksumCompareBanner" role="status" aria-live="polite" hidden>
+        <span class="badge utils-compare-badge" id="checksumCompareBadge">Match</span>
+        <span id="checksumCompareText"></span>
+      </div>
+    </section>
+
+    <section class="card utils-card">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Hashes</p>
+          <h2>Batch checksum list</h2>
+        </div>
+        <span class="badge" id="checksumListBadge">0 results</span>
+      </div>
+      <div class="av-empty" id="checksumEmpty">
+        <span class="av-empty-icon" aria-hidden="true"><svg class="icon"><use href="#icon-hash"></use></svg></span>
+        <p><strong>No hashes yet.</strong><br>Drop files above to compute SHA-256 locally.</p>
+      </div>
+      <div id="checksumResultsWrap" hidden>
+        <div class="utils-table-toolbar">
+          <span class="field-help" id="checksumFilterNote">0 files</span>
+          <div class="utils-search" id="checksumSearchWrap">
+            <input class="utils-search-input" id="checksumSearch" type="search" placeholder="Filter files or hashes" aria-label="Filter checksum list" autocomplete="off" spellcheck="false" tabindex="-1">
+            <button type="button" class="icon-btn utils-search-btn" id="checksumSearchBtn" aria-label="Filter checksum list" aria-expanded="false" aria-controls="checksumSearch">
+              <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+            </button>
+          </div>
+        </div>
+        <div class="utils-table-wrap">
+          <table class="utils-table utils-table--checksum" id="checksumTable">
+            <thead>
+              <tr><th scope="col">File</th><th scope="col">Size</th><th scope="col">SHA-256</th><th scope="col">Copy</th></tr>
+            </thead>
+            <tbody id="checksumTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div class="card action-bar av-action-bar utils-action-bar">
+      <p class="action-note" id="checksumActionNote" role="status" aria-live="polite">Add files to compute SHA-256.</p>
+      <div class="utils-action-buttons">
+        <button type="button" class="btn btn--primary" id="checksumComputeBtn" disabled><span class="btn-label"><svg class="icon btn-icon" aria-hidden="true"><use href="#icon-hash"></use></svg><span id="checksumComputeLabel">Compute SHA-256</span></span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Archive -->
+  <section class="utils-panel" id="utilsPanelArchive" data-utils-panel="archive" hidden>
+    <section class="card av-options-card utils-card">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Archive</p>
+          <h2>Pack or extract</h2>
+        </div>
+        <span class="badge" id="archiveModeBadge">ZIP pack</span>
+      </div>
+      <div class="field">
+        <span class="field-label">Action</span>
+        <div class="pill-selector" id="archiveMode" role="radiogroup" aria-label="Archive action">
+          <button type="button" role="radio" aria-checked="true" class="is-active" data-archive-mode="pack">Pack files</button>
+          <button type="button" role="radio" aria-checked="false" data-archive-mode="extract">Extract archive</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card drop-card utils-drop-card" id="archivePackDrop" aria-label="Add files to pack">
+      <button type="button" class="dropzone av-dropzone utils-dropzone" id="archiveDropzone" aria-label="Add files to pack: drop files or a folder here or press to choose files">
+        <span class="drop-icon" aria-hidden="true"><svg class="icon"><use href="#icon-archive"></use></svg></span>
+        <span class="drop-title av-drop-title">Drop files or a folder to pack</span>
+        <span class="drop-sub">or choose files or a folder. LocalKit builds a standard .zip archive.</span>
+        <span class="drop-browse"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>Choose files</span>
+        <span class="drop-hint">Any file type · up to 40 files · 40 MB each</span>
+      </button>
+      <div class="utils-choose-row">
+        <button type="button" class="btn btn--small btn--soft" id="archiveChooseFiles"><svg class="icon" aria-hidden="true"><use href="#icon-folder"></use></svg>Choose files</button>
+        <button type="button" class="btn btn--small btn--soft" id="archiveChooseFolder"><svg class="icon" aria-hidden="true"><use href="#icon-folder"></use></svg>Choose folder</button>
+        <span class="field-help">Packed files download as one .zip and appear in Library.</span>
+      </div>
+      <input class="visually-hidden" type="file" id="archiveFileInput" multiple>
+      <input class="visually-hidden" type="file" id="archiveFolderInput" webkitdirectory multiple>
+    </section>
+
+    <section class="card drop-card utils-drop-card" id="archiveExtractDrop" aria-label="Choose an archive to extract" hidden>
+      <button type="button" class="dropzone av-dropzone utils-dropzone" id="archiveExtractDropzone" aria-label="Choose a ZIP or 7z archive to extract">
+        <span class="drop-icon" aria-hidden="true"><svg class="icon"><use href="#icon-archive"></use></svg></span>
+        <span class="drop-title av-drop-title">Drop a .zip or .7z archive here</span>
+        <span class="drop-sub">or choose an archive. LocalKit lists its contents before you extract anything.</span>
+        <span class="drop-browse"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>Choose archive</span>
+        <span class="drop-hint">ZIP and 7z · unsafe paths are rejected before extraction</span>
+      </button>
+      <div class="utils-choose-row">
+        <button type="button" class="btn btn--small btn--soft" id="archiveChooseArchive"><svg class="icon" aria-hidden="true"><use href="#icon-folder"></use></svg>Choose archive</button>
+        <span class="field-help" id="archiveExtractHelp">Extracted files download separately and appear in Library.</span>
+      </div>
+      <input class="visually-hidden" type="file" id="archiveExtractInput" accept=".zip,.7z,application/zip,application/x-zip-compressed,application/x-7z-compressed">
+    </section>
+
+    <section class="card av-options-card utils-card" id="archivePackCard" aria-label="ZIP options">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Pack</p>
+          <h2>Create a ZIP archive</h2>
+        </div>
+        <span class="badge" id="archivePackBadge">0 files</span>
+      </div>
+      <p class="av-helper">Name the archive, choose whether to keep folder paths, then press Create ZIP. Deflate compression is used when it makes a file smaller.</p>
+      <label class="field">
+        <span class="field-label">Archive name</span>
+        <input class="text-input" type="text" id="archiveName" value="archive.zip" placeholder="archive.zip" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="utils-toggle-grid">
+        <div class="utils-toggle-row">
+          <span class="utils-toggle-copy"><strong>Keep folder paths</strong><small>Store nested files as folder/file.txt inside the archive.</small></span>
+          <button type="button" class="switch is-on" id="archiveKeepPaths" role="switch" aria-checked="true" aria-label="Keep folder paths"><span class="switch-knob" aria-hidden="true"></span></button>
+        </div>
+      </div>
+      <div class="av-empty" id="archiveFilesEmpty">
+        <span class="av-empty-icon" aria-hidden="true"><svg class="icon"><use href="#icon-archive"></use></svg></span>
+        <p><strong>No files yet.</strong><br>Drop files or a folder above to build the archive.</p>
+      </div>
+      <ul class="utils-file-list" id="archiveFileList" hidden></ul>
+    </section>
+
+    <section class="card av-options-card utils-card" id="archiveExtractCard" aria-label="Archive contents" hidden>
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Extract</p>
+          <h2>Archive contents</h2>
+        </div>
+        <span class="badge" id="archiveArchiveBadge">No archive</span>
+      </div>
+      <p class="av-helper" id="archiveMeta">Choose a .zip or .7z file to list its contents. Extraction is blocked if any path is absolute or contains ../.</p>
+      <div class="av-empty" id="archiveContentsEmpty">
+        <span class="av-empty-icon" aria-hidden="true"><svg class="icon"><use href="#icon-archive"></use></svg></span>
+        <p><strong>No archive selected.</strong><br>Choose a .zip or .7z file above to see its files.</p>
+      </div>
+      <div id="archiveContentsWrap" hidden>
+        <div class="utils-toggle-grid">
+          <div class="utils-toggle-row">
+            <span class="utils-toggle-copy"><strong>Keep folder names</strong><small>Adds folder names to each download name, such as folder-file.txt.</small></span>
+            <button type="button" class="switch is-on" id="archiveKeepStructure" role="switch" aria-checked="true" aria-label="Keep folder structure"><span class="switch-knob" aria-hidden="true"></span></button>
+          </div>
+        </div>
+        <div class="utils-table-toolbar">
+          <span class="field-help" id="archiveFilterNote">0 files</span>
+          <div class="utils-search" id="archiveSearchWrap">
+            <input class="utils-search-input" id="archiveSearch" type="search" placeholder="Filter archive contents" aria-label="Filter archive contents" autocomplete="off" spellcheck="false" tabindex="-1">
+            <button type="button" class="icon-btn utils-search-btn" id="archiveSearchBtn" aria-label="Filter archive contents" aria-expanded="false" aria-controls="archiveSearch">
+              <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+            </button>
+          </div>
+        </div>
+        <div class="utils-table-wrap">
+          <table class="utils-table utils-table--archive" id="archiveContentsTable">
+            <thead>
+              <tr><th scope="col">Path</th><th scope="col">Size</th><th scope="col">Path check</th></tr>
+            </thead>
+            <tbody id="archiveContentsBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="utils-error-card" id="archiveErrorCard" role="alert" hidden>
+        <span class="utils-error-icon" aria-hidden="true"><svg class="icon"><use href="#icon-alert"></use></svg></span>
+        <div><strong id="archiveErrorTitle">Archive rejected</strong><p id="archiveErrorText"></p></div>
+      </div>
+    </section>
+
+    <section class="card utils-result-card" id="archiveResult" hidden aria-live="polite">
+      <div class="card-head">
+        <div><p class="eyebrow">Result</p><h2 id="archiveResultTitle">Archive ready</h2></div>
+        <span class="badge" id="archiveResultBadge">0 files</span>
+      </div>
+      <p class="av-helper" id="archiveResultNote"></p>
+      <div class="utils-output-links" id="archiveResultLinks"></div>
+    </section>
+
+    <div class="card action-bar av-action-bar utils-action-bar">
+      <p class="action-note" id="archiveActionNote" role="status" aria-live="polite">Add files to pack, or choose an archive to extract.</p>
+      <div class="utils-action-buttons">
+        <button type="button" class="hold-btn" id="archiveUnsafeHold" hidden><span class="hold-fill" aria-hidden="true"></span><span class="hold-label" id="archiveUnsafeLabel">Hold to reject unsafe archive</span></button>
+      <button type="button" class="btn btn--primary btn--convert av-cta utils-cta" id="archiveCtaBtn" disabled aria-busy="false" aria-disabled="true">
+        <span class="av-cta-idle">
+          <svg class="icon btn-icon av-cta-icon" aria-hidden="true"><use id="archiveCtaIcon" href="#icon-archive"></use></svg>
+          <span id="archiveCtaLabel">Create ZIP</span>
+        </span>
+        <span class="av-cta-progress" id="archiveCtaProgress">
+          <span class="av-cta-progress-meta">
+            <span class="av-cta-job" id="archiveCtaJob">Packing</span>
+            <span class="av-cta-pct" id="archiveCtaPct">0%</span>
+          </span>
+          <span class="av-cta-track" aria-hidden="true"><span class="av-cta-fill" id="archiveCtaFill"></span></span>
+        </span>
+      </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card av-history-card utils-history-card" aria-labelledby="utilsHistoryTitle">
+    <div class="card-head">
+      <div>
+        <p class="eyebrow">Recent</p>
+        <h2 id="utilsHistoryTitle">History</h2>
+      </div>
+      <button type="button" class="text-btn" id="utilsHistoryClearBtn" hidden>Clear history</button>
+    </div>
+    <p class="av-helper">Batch renames, duplicate removals, checksum scans, and archive actions appear here. Downloads stay available in this tab.</p>
+    <ul class="av-history-list" id="utilsHistoryList"></ul>
+  </section>
+
+  <div class="context-menu" id="utilsMenu" role="menu" aria-hidden="true"></div>
+
+  <footer class="page-foot">Files &amp; Utilities run entirely in this browser tab. Browser apps cannot rename, recycle, or delete files on disk; outputs download as copies. ZIP archives are standard; 7z files are read with 7-Zip WASM, loaded on first use.</footer>
+</section>

@@ -18,6 +18,7 @@ import { selectJob, renderInspector } from './features/inspector.js';
 import { syncControls, renderQuickPresets, setFormat, setQuality } from './features/converter.js';
 import { initAv, renderAv } from './features/av.js';
 import { initPdf, renderPdf, restorePdfJobsFromDatabase, clearPdfJobs } from './features/pdf.js';
+import { initUtils, renderUtils } from './features/utils.js';
 import { setPresetError, renderPresets, applyPreset, saveCurrentPreset } from './features/presets.js';
 import { openTool } from './features/tools.js';
 import { renderLibrary } from './features/library.js';
@@ -49,6 +50,7 @@ export function renderAll() {
   renderInspector();
   renderAv();
   renderPdf();
+  renderUtils();
   renderLibrary();
   updateSettingsUI();
 }
@@ -356,6 +358,7 @@ function init() {
   setPresetError('');
   initAv();
   initPdf();
+  initUtils();
   renderAll();
   switchView(initialView(), { placeholderId: initialPlaceholder() });
   window.addEventListener('hashchange', () => switchView(initialView(), { placeholderId: initialPlaceholder() }));

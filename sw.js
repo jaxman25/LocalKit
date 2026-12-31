@@ -1,6 +1,6 @@
 /* LocalKit service worker — caches the app shell for offline use. */
 
-const CACHE_NAME = 'localkit-shell-v0.7.0';
+const CACHE_NAME = 'localkit-shell-v0.8.0';
 const SHELL_FILES = [
   './index.html',
   './manifest.webmanifest',
@@ -31,6 +31,7 @@ const SHELL_FILES = [
   './js/features/queue.js',
   './js/features/settings.js',
   './js/features/tools.js',
+  './js/features/utils.js',
   './js/image/convert.js',
   './js/image/metadata.js',
   './js/image/parsers/avif.js',
@@ -56,6 +57,8 @@ const SHELL_FILES = [
   './js/ui/tilt.js',
   './js/ui/theme.js',
   './js/ui/toast.js',
+  './js/utils/engine.js',
+  './js/utils/state.js',
   './partials/bottom-nav.html',
   './partials/components/convert-button.html',
   './partials/components/nav-items.html',
@@ -74,6 +77,7 @@ const SHELL_FILES = [
   './partials/views/settings.html',
   './partials/views/soon.html',
   './partials/views/tools.html',
+  './partials/views/utils.html',
   './styles/av.css',
   './styles/base.css',
   './styles/convert.css',
@@ -85,7 +89,10 @@ const SHELL_FILES = [
   './styles/responsive.css',
   './styles/shell.css',
   './styles/tokens.css',
+  './styles/utils.css',
   './styles/views.css',
+  './vendor/7z/7zz.es6.js',
+  './vendor/7z/7zz.wasm',
   './vendor/ffmpeg/classes.js',
   './vendor/ffmpeg/const.js',
   './vendor/ffmpeg/errors.js',

@@ -5,6 +5,7 @@ import { openAvTool, AV_TOOL_IDS } from './av.js';
 import { logEvent } from './logs.js';
 import { state } from '../state.js';
 import { isPlaceholderTool } from '../placeholders.js';
+import { UTILITY_TOOL_IDS } from '../utils/state.js';
 
 const INSPECTOR_TOOLS = new Set(['edit-metadata', 'media-info', 'exif-removal', 'clean-exif-folder']);
 
@@ -28,6 +29,10 @@ function openTool(toolId) {
   }
   if (toolId === 'pdf-toolkit') {
     switchView('pdf');
+    return;
+  }
+  if (UTILITY_TOOL_IDS.has(toolId)) {
+    switchView('utils');
     return;
   }
   if (isPlaceholderTool(toolId)) {

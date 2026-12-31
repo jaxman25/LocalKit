@@ -6,6 +6,7 @@ import { av } from '../av/state.js';
 import { resetAvData } from '../av/runner.js';
 import { state } from '../state.js';
 import { pdf } from '../pdf/state.js';
+import { utils } from '../utils/state.js';
 import { dom } from '../dom.js';
 import { saveSettings, replaceAllPersisted, clearPersistedJobs, clearPersistedPdfJobs, removeKey, allPresets } from '../storage.js';
 import { setTheme } from '../ui/theme.js';
@@ -14,6 +15,7 @@ import { closeContextMenu } from '../ui/context-menu.js';
 import { setPresetError } from './presets.js';
 import { releaseJob } from './queue.js';
 import { resetPdfData } from './pdf.js';
+import { resetUtilsData } from './utils.js';
 import { showToast } from '../ui/toast.js';
 import { renderAll } from '../main.js';
 import { logEvent, persistLogsNow, forgetSavedLogs, clearLogs, downloadLogs } from './logs.js';
@@ -108,7 +110,7 @@ function toggleSetting(key) {
 }
 
 function resetAllData() {
-  if (state.converting || av.processing || pdf.processing) return;
+  if (state.converting || av.processing || pdf.processing || utils.processing) return;
 
   closeContextMenu(false);
   collapseSearch({ clear: true });
@@ -120,6 +122,7 @@ function resetAllData() {
   dom.queueSearch.value = '';
   clearPersistedJobs();
   resetPdfData();
+  resetUtilsData();
 
   resetAvData();
 

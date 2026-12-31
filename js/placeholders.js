@@ -19,30 +19,6 @@ export const PLACEHOLDERS = {
     icon: 'cut',
     group: 'media'
   },
-  'batch-rename': {
-    title: 'Batch Rename',
-    blurb: 'Rename many files at once with patterns and numbering. Coming soon.',
-    icon: 'edit',
-    group: 'utils'
-  },
-  'duplicate-finder': {
-    title: 'Duplicate Finder',
-    blurb: 'Find identical files by content so you can clean up safely. Coming soon.',
-    icon: 'copy',
-    group: 'utils'
-  },
-  'checksum': {
-    title: 'Checksum (SHA-256)',
-    blurb: 'Create a SHA-256 checksum for a file and compare it with another. Coming soon.',
-    icon: 'hash',
-    group: 'utils'
-  },
-  'archive': {
-    title: 'Archive (Zip / 7z)',
-    blurb: 'Pack files into Zip or 7z archives, or unpack one. Coming soon.',
-    icon: 'archive',
-    group: 'utils'
-  },
   'ocr': {
     title: 'OCR',
     blurb: 'Read text from images and scanned pages on this device. Coming soon.',

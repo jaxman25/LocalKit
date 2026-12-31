@@ -1,6 +1,7 @@
 /* Tool-aware copy, labels, and routes for the queue sheet. */
 
 import { PLACEHOLDERS } from '../placeholders.js';
+import { UTILITY_TOOL_IDS, UTILITY_META } from '../utils/state.js';
 
 const AV_TOOLS = new Set([
   'convert-audio', 'video-to-audio', 'video-to-video', 'video-to-gif',
@@ -53,6 +54,19 @@ export function activeToolContext(toolId) {
       empty: 'Add PDFs from the PDF Toolkit.',
       hint: 'Process PDFs to get started.',
       action: 'Process PDFs'
+    };
+  }
+
+  if (UTILITY_TOOL_IDS.has(id)) {
+    const item = UTILITY_META[id];
+    return {
+      type: 'utility',
+      toolId: id,
+      title: item.title,
+      cta: item.cta,
+      empty: item.empty,
+      hint: item.hint,
+      action: item.title
     };
   }
 
