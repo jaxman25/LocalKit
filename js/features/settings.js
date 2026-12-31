@@ -8,9 +8,10 @@ import { state } from '../state.js';
 import { pdf } from '../pdf/state.js';
 import { utils } from '../utils/state.js';
 import { dom } from '../dom.js';
-import { saveSettings, replaceAllPersisted, clearPersistedJobs, clearPersistedPdfJobs, removeKey, allPresets } from '../storage.js';
+import { saveSettings, replaceAllPersisted, clearPersistedJobs, clearPersistedPdfJobs, removeKey } from '../storage.js';
 import { setTheme } from '../ui/theme.js';
 import { closeDrawer, collapseSearch } from '../ui/drawer.js';
+import { openModalDialog, closeModalDialog, bindDialogClose } from '../ui/dialog.js';
 import { closeContextMenu } from '../ui/context-menu.js';
 import { setPresetError } from './presets.js';
 import { releaseJob } from './queue.js';
@@ -53,9 +54,8 @@ function updateSettingsUI() {
     ? 'On. App events and errors are saved in this browser so they come back after a reload. Share logs sends the file.'
     : 'Keep a short log of app events on this device so you can share it when something goes wrong.';
 
-  const presets = allPresets();
-  const builtIn = presets.length - state.customPresets.length;
-  dom.settingsPresetsSummary.textContent = `${presets.length} total · ${builtIn} built-in${state.customPresets.length ? ` · ${state.customPresets.length} saved` : ''}`;
+  const savedCount = state.customPresets.length;
+  dom.settingsPresetsSummary.textContent = `${savedCount} saved ${savedCount === 1 ? 'preset' : 'presets'}`;
 
   dom.resetDataBtn.disabled = state.converting || av.processing;
 
@@ -158,21 +158,6 @@ function toggleInfoRow(button) {
   panel.hidden = !open;
 }
 
-function openDialog(dialog) {
-  if (!dialog) return;
-  if (typeof dialog.showModal === 'function') {
-    if (!dialog.open) dialog.showModal();
-  } else {
-    dialog.setAttribute('open', '');
-  }
-}
-
-function closeDialog(dialog) {
-  if (!dialog) return;
-  if (typeof dialog.close === 'function' && dialog.open) dialog.close();
-  else dialog.removeAttribute('open');
-}
-
 function bindSettingsView() {
   if (!dom.toggleSaveLogs) return;
 
@@ -190,17 +175,18 @@ function bindSettingsView() {
 
   dom.aboutBtn.addEventListener('click', () => {
     logEvent('Opened About LocalKit.');
-    openDialog(dom.aboutDialog);
+    openModalDialog(dom.aboutDialog, dom.aboutBtn);
   });
-  dom.licensesBtn.addEventListener('click', () => openDialog(dom.licensesDialog));
+  dom.licensesBtn.addEventListener('click', () => openModalDialog(dom.licensesDialog, dom.licensesBtn));
 
   document.querySelectorAll('[data-close-dialog]').forEach((button) => {
-    button.addEventListener('click', () => closeDialog(button.closest('dialog')));
+    button.addEventListener('click', () => closeModalDialog(button.closest('dialog')));
   });
   [dom.aboutDialog, dom.licensesDialog].forEach((dialog) => {
     if (!dialog) return;
+    bindDialogClose(dialog);
     dialog.addEventListener('click', (event) => {
-      if (event.target === dialog) closeDialog(dialog);
+      if (event.target === dialog) closeModalDialog(dialog);
     });
   });
 }

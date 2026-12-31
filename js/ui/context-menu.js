@@ -81,6 +81,8 @@ function openContextMenu(jobId, trigger) {
   dom.contextMenu.style.left = `${Math.round(left)}px`;
   dom.contextMenu.style.top = `${Math.round(top)}px`;
   dom.contextMenu.style.transformOrigin = `${originX} ${originY}`;
+  dom.contextMenu.inert = false;
+  dom.contextMenu.removeAttribute('inert');
   dom.contextMenu.setAttribute('aria-hidden', 'false');
 
   window.cancelAnimationFrame(state.contextFrame);
@@ -100,13 +102,17 @@ function closeContextMenu(restoreFocus = true) {
   state.contextJobId = null;
   state.contextTrigger = null;
   dom.contextMenu.classList.remove('is-open');
-  dom.contextMenu.setAttribute('aria-hidden', 'true');
+  const activeInside = dom.contextMenu.contains(document.activeElement);
   if (trigger) {
     trigger.setAttribute('aria-expanded', 'false');
-    if (restoreFocus && trigger.isConnected && state.drawerOpen) {
+    if ((restoreFocus || activeInside) && trigger.isConnected && state.drawerOpen) {
       trigger.focus({ preventScroll: true });
     }
   }
+  if (dom.contextMenu.contains(document.activeElement)) document.activeElement.blur();
+  dom.contextMenu.inert = true;
+  dom.contextMenu.setAttribute('inert', '');
+  dom.contextMenu.setAttribute('aria-hidden', 'true');
 }
 
 export { openContextMenu, closeContextMenu };

@@ -1,4 +1,4 @@
-/* LocalKit constants: limits, formats, themes, storage keys, defaults, built-in presets. */
+/* LocalKit constants: limits, formats, themes, storage keys, defaults. */
 
 export const MAX_BYTES = 40 * 1024 * 1024;
 export const MAX_FILES = 40;
@@ -93,18 +93,3 @@ export const DEFAULT_SETTINGS = {
   format: 'image/webp',
   quality: 90
 };
-
-export const DEFAULT_PRESETS = [
-  {
-    id: 'builtin-web', name: 'Web ready', category: 'image', format: 'image/webp', quality: 80,
-    summary: 'WebP · Quality 80%', icon: 'WEB', builtIn: true
-  },
-  {
-    id: 'builtin-jpg', name: 'Share-friendly JPG', category: 'image', format: 'image/jpeg', quality: 85,
-    summary: 'JPG · Quality 85%', icon: 'JPG', builtIn: true
-  },
-  {
-    id: 'builtin-png', name: 'Lossless PNG', category: 'image', format: 'image/png', quality: null,
-    summary: 'PNG · Lossless', icon: 'PNG', builtIn: true
-  }
-];

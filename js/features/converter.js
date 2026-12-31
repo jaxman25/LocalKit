@@ -3,7 +3,7 @@
 import { FORMATS, FORMAT_ORDER } from '../config.js';
 import { state } from '../state.js';
 import { dom } from '../dom.js';
-import { saveSettings, replaceAllPersisted, allPresets, presetQualityText, isPresetActive } from '../storage.js';
+import { saveSettings, replaceAllPersisted, presetQualityText, isPresetActive } from '../storage.js';
 import { renderAll } from '../main.js';
 
 function captureImageSetup() {
@@ -57,7 +57,8 @@ function syncControls() {
 
 function renderQuickPresets() {
   const fragment = document.createDocumentFragment();
-  allPresets().filter((preset) => (preset.category || 'image') === 'image').forEach((preset) => {
+  const imagePresets = state.customPresets.filter((preset) => (preset.category || 'image') === 'image');
+  imagePresets.forEach((preset) => {
     const formatId = preset.format || (preset.settings && preset.settings.format);
     const quality = preset.quality !== undefined ? preset.quality : (preset.settings && preset.settings.quality);
     const button = document.createElement('button');
@@ -75,6 +76,8 @@ function renderQuickPresets() {
     fragment.append(button);
   });
   dom.quickPresets.replaceChildren(fragment);
+  const row = dom.quickPresets.closest('.quick-presets');
+  if (row) row.hidden = imagePresets.length === 0;
 }
 
 function invalidateOutputs() {

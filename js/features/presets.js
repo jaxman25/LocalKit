@@ -1,15 +1,16 @@
-/* Saved presets across tools: capture, save, apply, route, delete, and built-ins. */
+/* Saved presets across tools: capture, save, apply, route, and delete. */
 
 import { FORMATS } from '../config.js';
 import { state } from '../state.js';
 import { dom, icon, plural } from '../dom.js';
-import { allPresets, presetQualityText, isPresetActive, saveSettings, persistPresets } from '../storage.js';
+import { presetQualityText, isPresetActive, saveSettings, persistPresets } from '../storage.js';
 import { invalidateOutputs, captureImageSetup } from './converter.js';
 import { captureAvSetup, applyAvSetup } from './av.js';
 import { capturePdfSetup, applyPdfSetup } from './pdf.js';
 import { captureUtilsSetup, applyUtilsSetup } from './utils.js';
 import { PRESET_CATEGORIES, presetCategoryLabel, presetWorkspace } from '../presets/model.js';
 import { switchView, registerViewHook } from '../ui/navigation.js';
+import { openModalDialog, closeModalDialog } from '../ui/dialog.js';
 import { bindHold, clearDynamicHolds } from '../ui/hold.js';
 import { showToast } from '../ui/toast.js';
 import { renderAll } from '../main.js';
@@ -46,7 +47,7 @@ function validName(raw, input, showError) {
     if (input) input.focus();
     return null;
   }
-  if (allPresets().some((preset) => preset.name.toLowerCase() === name.toLowerCase())) {
+  if (state.customPresets.some((preset) => preset.name.toLowerCase() === name.toLowerCase())) {
     showError('A preset with that name already exists.');
     if (input) input.focus();
     return null;
@@ -63,7 +64,6 @@ function makePreset(setup, name) {
     summary: String(setup.summary || '').slice(0, 90),
     icon: String(setup.icon || presetCategoryLabel(setup.category).slice(0, 3)).slice(0, 5),
     settings,
-    builtIn: false,
     createdAt: Date.now()
   };
   if (preset.category === 'image') {
@@ -121,12 +121,6 @@ function buildPresetCard(preset) {
   categoryBadge.className = 'badge preset-category-badge';
   categoryBadge.textContent = presetCategoryLabel(category);
   tags.append(categoryBadge);
-  if (preset.builtIn) {
-    const builtInBadge = document.createElement('span');
-    builtInBadge.className = 'badge preset-builtin-badge';
-    builtInBadge.textContent = 'Built-in';
-    tags.append(builtInBadge);
-  }
   if (active) {
     const activeBadge = document.createElement('span');
     activeBadge.className = 'badge preset-active-badge';
@@ -147,26 +141,24 @@ function buildPresetCard(preset) {
   apply.textContent = active ? 'In use' : 'Apply preset';
   bottom.append(apply);
 
-  if (!preset.builtIn) {
-    const actions = document.createElement('div');
-    actions.className = 'preset-actions';
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.className = 'hold-btn hold-btn--small';
-    remove.dataset.deletePreset = preset.id;
-    const fill = document.createElement('span');
-    fill.className = 'hold-fill';
-    fill.setAttribute('aria-hidden', 'true');
-    const removeIcon = icon('x', 14);
-    const label = document.createElement('span');
-    label.className = 'hold-label';
-    label.textContent = 'Hold to delete';
-    remove.append(fill, removeIcon, label);
-    const reset = bindHold(remove, label, 'Hold to delete', () => deleteCustomPreset(preset.id));
-    state.dynamicHolds.push(reset);
-    actions.append(remove);
-    bottom.append(actions);
-  }
+  const actions = document.createElement('div');
+  actions.className = 'preset-actions';
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'hold-btn hold-btn--small';
+  remove.dataset.deletePreset = preset.id;
+  const fill = document.createElement('span');
+  fill.className = 'hold-fill';
+  fill.setAttribute('aria-hidden', 'true');
+  const removeIcon = icon('x', 14);
+  const label = document.createElement('span');
+  label.className = 'hold-label';
+  label.textContent = 'Hold to delete';
+  remove.append(fill, removeIcon, label);
+  const reset = bindHold(remove, label, 'Hold to delete', () => deleteCustomPreset(preset.id));
+  state.dynamicHolds.push(reset);
+  actions.append(remove);
+  bottom.append(actions);
 
   card.append(bottom);
   return card;
@@ -175,9 +167,8 @@ function buildPresetCard(preset) {
 function renderPresets() {
   clearDynamicHolds();
   if (!dom.presetList) return;
-  const builtIns = allPresets().filter((preset) => preset.builtIn);
   const saved = state.customPresets;
-  dom.presetSummary.textContent = `${plural(saved.length, 'saved preset', 'saved presets')} · ${builtIns.length} built-in`;
+  dom.presetSummary.textContent = plural(saved.length, 'saved preset', 'saved presets');
   syncSetupCard();
 
   const groupsFragment = document.createDocumentFragment();
@@ -204,12 +195,6 @@ function renderPresets() {
   });
   dom.presetList.replaceChildren(groupsFragment);
   if (dom.presetEmpty) dom.presetEmpty.hidden = saved.length > 0;
-
-  if (dom.presetBuiltinList) {
-    const builtInFragment = document.createDocumentFragment();
-    builtIns.forEach((preset) => builtInFragment.append(buildPresetCard(preset)));
-    dom.presetBuiltinList.replaceChildren(builtInFragment);
-  }
 }
 
 function updatePresetSetupSource(source) {
@@ -223,7 +208,7 @@ function applyPreset(id, { goToConvert = false, navigate = false } = {}) {
     showToast('Wait for the current conversion to finish.');
     return;
   }
-  const preset = allPresets().find((item) => item.id === id);
+  const preset = state.customPresets.find((item) => item.id === id);
   if (!preset) return;
   const category = preset.category || 'image';
 
@@ -290,7 +275,7 @@ function deleteCustomPreset(id) {
   showToast(`Preset "${preset.name}" deleted.`);
 }
 
-function openSavePresetDialog(source) {
+function openSavePresetDialog(source, trigger = null) {
   if (!dom.savePresetDialog) return;
   const setup = setupForSource(SETUP_SOURCES.has(source) ? source : state.presetSetupSource);
   state.pendingPresetSetup = setup;
@@ -298,11 +283,7 @@ function openSavePresetDialog(source) {
   if (dom.savePresetDialogSetup) dom.savePresetDialogSetup.textContent = setup.summary;
   if (dom.savePresetName) dom.savePresetName.value = '';
   setDialogError('');
-  if (typeof dom.savePresetDialog.showModal === 'function') {
-    if (!dom.savePresetDialog.open) dom.savePresetDialog.showModal();
-  } else {
-    dom.savePresetDialog.setAttribute('open', '');
-  }
+  openModalDialog(dom.savePresetDialog, trigger);
   if (dom.savePresetName) {
     window.requestAnimationFrame(() => {
       if (dom.savePresetDialog.open) dom.savePresetName.focus({ preventScroll: true });
@@ -312,8 +293,7 @@ function openSavePresetDialog(source) {
 
 function closeSavePresetDialog() {
   if (!dom.savePresetDialog) return;
-  if (typeof dom.savePresetDialog.close === 'function' && dom.savePresetDialog.open) dom.savePresetDialog.close();
-  else dom.savePresetDialog.removeAttribute('open');
+  closeModalDialog(dom.savePresetDialog);
   state.pendingPresetSetup = null;
   setDialogError('');
 }

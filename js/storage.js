@@ -3,7 +3,6 @@
 import {
   STORAGE,
   DEFAULT_SETTINGS,
-  DEFAULT_PRESETS,
   FORMATS,
   THEME_ORDER,
   DB_NAME,
@@ -86,7 +85,7 @@ function cloneSettings(value) {
 
 function normalizePreset(raw) {
   if (!raw || typeof raw !== 'object') return null;
-  if (typeof raw.id !== 'string' || raw.id.startsWith('builtin-')) return null;
+  if (typeof raw.id !== 'string') return null;
   if (typeof raw.name !== 'string' || !raw.name.trim()) return null;
   let category = raw.category || 'image';
   if (!PRESET_CATEGORIES.includes(category)) return null;
@@ -121,7 +120,6 @@ function normalizePreset(raw) {
       settings,
       format,
       quality,
-      builtIn: false,
       createdAt: Number.isFinite(raw.createdAt) ? raw.createdAt : Date.now()
     };
   }
@@ -139,7 +137,6 @@ function normalizePreset(raw) {
     summary,
     icon,
     settings,
-    builtIn: false,
     createdAt: Number.isFinite(raw.createdAt) ? raw.createdAt : Date.now()
   };
 }
@@ -156,10 +153,6 @@ function saveSettings() {
 
 function persistPresets() {
   writeJSON(STORAGE.presets, state.customPresets);
-}
-
-function allPresets() {
-  return [...DEFAULT_PRESETS, ...state.customPresets];
 }
 
 function presetQualityText(preset) {
@@ -454,7 +447,6 @@ export {
   loadInitialState,
   saveSettings,
   persistPresets,
-  allPresets,
   presetQualityText,
   isPresetActive,
   openDatabase,

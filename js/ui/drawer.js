@@ -22,10 +22,10 @@ function openDrawer({ focus = true, save = true } = {}) {
   dom.queueDrawer.setAttribute('aria-hidden', 'false');
   dom.queueTrigger.setAttribute('aria-expanded', 'true');
   dom.drawerScrim.classList.add('is-visible');
-  dom.app.inert = true;
-  document.body.classList.add('drawer-open');
   if (save) writeJSON(STORAGE.drawer, true);
   if (focus) dom.drawerCloseBtn.focus({ preventScroll: true });
+  dom.app.inert = true;
+  document.body.classList.add('drawer-open');
 }
 
 function closeDrawer({ restoreFocus = true, save = true } = {}) {
@@ -34,15 +34,19 @@ function closeDrawer({ restoreFocus = true, save = true } = {}) {
   collapseSearch({ clear: true });
   state.drawerOpen = false;
   dom.queueDrawer.classList.remove('is-open');
-  dom.queueDrawer.inert = true;
-  dom.queueDrawer.setAttribute('inert', '');
-  dom.queueDrawer.setAttribute('aria-hidden', 'true');
   dom.queueTrigger.setAttribute('aria-expanded', 'false');
   dom.drawerScrim.classList.remove('is-visible');
   dom.app.inert = false;
   document.body.classList.remove('drawer-open');
   if (save) writeJSON(STORAGE.drawer, false);
-  if (restoreFocus) dom.queueTrigger.focus({ preventScroll: true });
+  const activeInside = dom.queueDrawer.contains(document.activeElement);
+  if ((restoreFocus || activeInside) && dom.queueTrigger.isConnected) {
+    dom.queueTrigger.focus({ preventScroll: true });
+  }
+  if (dom.queueDrawer.contains(document.activeElement)) document.activeElement.blur();
+  dom.queueDrawer.inert = true;
+  dom.queueDrawer.setAttribute('inert', '');
+  dom.queueDrawer.setAttribute('aria-hidden', 'true');
 }
 
 /* Search Expand: opens inline on click or focus, closes on blur. */

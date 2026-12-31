@@ -11,6 +11,7 @@ import { updateSettingsUI, toggleSetting, resetAllData, bindSettingsView } from 
 import { bindHold } from './ui/hold.js';
 import { showToast } from './ui/toast.js';
 import { openDrawer, closeDrawer, expandSearch, collapseSearch, clearSearchKeepingFocus } from './ui/drawer.js';
+import { handleDialogClosed } from './ui/dialog.js';
 import { openContextMenu, closeContextMenu } from './ui/context-menu.js';
 import { updateQueueViews, applySearchFilter, getDrawerAction } from './features/queue-view.js';
 import { addFiles, removeJob, clearQueue, convertAll, restoreQueueFromDatabase } from './features/queue.js';
@@ -179,7 +180,7 @@ function bindEvents() {
     const savePresetBtn = target.closest('[data-save-preset]');
     if (savePresetBtn) {
       event.preventDefault();
-      openSavePresetDialog(savePresetBtn.dataset.savePreset);
+      openSavePresetDialog(savePresetBtn.dataset.savePreset, savePresetBtn);
     }
   });
 
@@ -320,7 +321,6 @@ function bindEvents() {
     if (button) applyPreset(button.dataset.applyPreset, { navigate: true });
   };
   dom.presetList.addEventListener('click', onPresetApplyClick);
-  if (dom.presetBuiltinList) dom.presetBuiltinList.addEventListener('click', onPresetApplyClick);
   if (dom.presetToolSelect) {
     dom.presetToolSelect.addEventListener('change', () => updatePresetSetupSource(dom.presetToolSelect.value));
   }
@@ -331,6 +331,7 @@ function bindEvents() {
       if (event.target === dom.savePresetDialog) closeSavePresetDialog();
     });
     dom.savePresetDialog.addEventListener('close', () => {
+      handleDialogClosed(dom.savePresetDialog);
       state.pendingPresetSetup = null;
       if (dom.savePresetError) { dom.savePresetError.textContent = ''; dom.savePresetError.hidden = true; }
     });

@@ -80,7 +80,6 @@ export const dom = {
   currentSetupText: $('currentSetupText'),
   presetSummary: $('presetSummary'),
   presetList: $('presetList'),
-  presetBuiltinList: $('presetBuiltinList'),
   presetEmpty: $('presetEmpty'),
   presetToolSelect: $('presetToolSelect'),
   presetSetupBadge: $('presetSetupBadge'),

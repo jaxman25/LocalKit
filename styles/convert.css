@@ -31,6 +31,10 @@
   pointer-events: none;
 }
 
+html[data-theme="light"] .dropzone {
+  border: 2px dashed #6B6B6B;
+}
+
 .dropzone:not(:disabled):hover,
 .dropzone.is-dragover {
   border-style: solid;
@@ -153,6 +157,10 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 9px 12px;
+}
+
+.quick-presets[hidden] {
+  display: none;
 }
 
 .quick-presets-label {
