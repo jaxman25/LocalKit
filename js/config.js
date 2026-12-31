@@ -8,7 +8,8 @@ export const SVG_NS = 'http://www.w3.org/2000/svg';
 export const STORAGE = {
   theme: 'localkit-theme',
   settings: 'localkit-settings-v1',
-  presets: 'localkit-presets-v1',
+  presets: 'localkit-presets-v2',
+  presetsLegacy: 'localkit-presets-v1',
   drawer: 'localkit-queue-open-v1',
   logs: 'localkit-logs-v1'
 };
@@ -94,7 +95,16 @@ export const DEFAULT_SETTINGS = {
 };
 
 export const DEFAULT_PRESETS = [
-  { id: 'builtin-web', name: 'Web ready', format: 'image/webp', quality: 80, builtIn: true },
-  { id: 'builtin-jpg', name: 'Share-friendly JPG', format: 'image/jpeg', quality: 85, builtIn: true },
-  { id: 'builtin-png', name: 'Lossless PNG', format: 'image/png', quality: null, builtIn: true }
+  {
+    id: 'builtin-web', name: 'Web ready', category: 'image', format: 'image/webp', quality: 80,
+    summary: 'WebP · Quality 80%', icon: 'WEB', builtIn: true
+  },
+  {
+    id: 'builtin-jpg', name: 'Share-friendly JPG', category: 'image', format: 'image/jpeg', quality: 85,
+    summary: 'JPG · Quality 85%', icon: 'JPG', builtIn: true
+  },
+  {
+    id: 'builtin-png', name: 'Lossless PNG', category: 'image', format: 'image/png', quality: null,
+    summary: 'PNG · Lossless', icon: 'PNG', builtIn: true
+  }
 ];

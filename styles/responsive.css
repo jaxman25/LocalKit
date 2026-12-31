@@ -216,6 +216,14 @@
     border-radius: 24px;
   }
 
+  .subpage-head {
+    flex-wrap: wrap;
+  }
+
+  .subpage-head .save-preset-btn {
+    margin-left: 52px;
+  }
+
   .preset-save-btn {
     flex: 1 1 auto;
   }

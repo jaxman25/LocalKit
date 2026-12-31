@@ -19,9 +19,10 @@ import { syncControls, renderQuickPresets, setFormat, setQuality } from './featu
 import { initAv, renderAv } from './features/av.js';
 import { initPdf, renderPdf, restorePdfJobsFromDatabase, clearPdfJobs } from './features/pdf.js';
 import { initUtils, renderUtils } from './features/utils.js';
-import { setPresetError, renderPresets, applyPreset, saveCurrentPreset } from './features/presets.js';
+import { setPresetError, renderPresets, applyPreset, saveCurrentPreset, updatePresetSetupSource, openSavePresetDialog, closeSavePresetDialog, saveDialogPreset } from './features/presets.js';
 import { openTool } from './features/tools.js';
 import { renderLibrary } from './features/library.js';
+import { initOutputBundles } from './features/output-bundles.js';
 import { loadLogs, logEvent } from './features/logs.js';
 import { registerServiceWorker, promptInstall } from './pwa.js';
 
@@ -172,6 +173,13 @@ function bindEvents() {
       event.preventDefault();
       if (state.drawerOpen) closeDrawer({ restoreFocus: false });
       switchView(link.dataset.viewLink);
+      return;
+    }
+
+    const savePresetBtn = target.closest('[data-save-preset]');
+    if (savePresetBtn) {
+      event.preventDefault();
+      openSavePresetDialog(savePresetBtn.dataset.savePreset);
     }
   });
 
@@ -307,10 +315,37 @@ function bindEvents() {
     saveCurrentPreset();
   });
   dom.presetName.addEventListener('input', () => setPresetError(''));
-  dom.presetList.addEventListener('click', (event) => {
+  const onPresetApplyClick = (event) => {
     const button = event.target.closest('button[data-apply-preset]');
-    if (button) applyPreset(button.dataset.applyPreset, { goToConvert: true });
-  });
+    if (button) applyPreset(button.dataset.applyPreset, { navigate: true });
+  };
+  dom.presetList.addEventListener('click', onPresetApplyClick);
+  if (dom.presetBuiltinList) dom.presetBuiltinList.addEventListener('click', onPresetApplyClick);
+  if (dom.presetToolSelect) {
+    dom.presetToolSelect.addEventListener('change', () => updatePresetSetupSource(dom.presetToolSelect.value));
+  }
+  if (dom.savePresetDialog) {
+    if (dom.savePresetDialogClose) dom.savePresetDialogClose.addEventListener('click', closeSavePresetDialog);
+    if (dom.savePresetCancel) dom.savePresetCancel.addEventListener('click', closeSavePresetDialog);
+    dom.savePresetDialog.addEventListener('click', (event) => {
+      if (event.target === dom.savePresetDialog) closeSavePresetDialog();
+    });
+    dom.savePresetDialog.addEventListener('close', () => {
+      state.pendingPresetSetup = null;
+      if (dom.savePresetError) { dom.savePresetError.textContent = ''; dom.savePresetError.hidden = true; }
+    });
+    if (dom.savePresetName) {
+      dom.savePresetName.addEventListener('input', () => {
+        if (dom.savePresetError) { dom.savePresetError.textContent = ''; dom.savePresetError.hidden = true; }
+      });
+    }
+    if (dom.saveWorkspacePresetForm) {
+      dom.saveWorkspacePresetForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        saveDialogPreset();
+      });
+    }
+  }
 
   /* Settings view */
   dom.themeButtons.forEach((button) => {
@@ -356,6 +391,7 @@ function init() {
   bindHold(dom.resetDataBtn, dom.resetDataLabel, 'Hold to reset', resetAllData);
 
   setPresetError('');
+  initOutputBundles();
   initAv();
   initPdf();
   initUtils();

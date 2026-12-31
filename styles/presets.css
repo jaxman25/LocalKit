@@ -186,3 +186,160 @@
   gap: 8px;
   margin-left: auto;
 }
+
+.preset-setup-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-top: 10px;
+}
+
+.preset-tool-select {
+  flex: 1 1 190px;
+  max-width: 260px;
+  min-width: 0;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.preset-category-badge {
+  flex-shrink: 0;
+  letter-spacing: 0.06em;
+}
+
+.preset-builtin-badge {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.preset-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.preset-tag-row .badge {
+  min-height: 22px;
+  padding: 0 8px;
+  font-size: 0.62rem;
+}
+
+.preset-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.preset-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.preset-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 2px;
+}
+
+.preset-group-head .badge {
+  min-height: 24px;
+  padding: 0 10px;
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+}
+
+.preset-empty {
+  padding: 20px 18px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 20px;
+  color: var(--secondary);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.preset-empty[hidden] {
+  display: none;
+}
+
+/* Save-as-preset dialog used inside each working workspace. */
+
+.preset-dialog {
+  width: min(100% - 32px, 460px);
+}
+
+.preset-dialog .info-dialog-head {
+  align-items: flex-start;
+}
+
+.preset-dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 22px 22px;
+}
+
+.preset-dialog-setup {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.preset-dialog-setup .field-help {
+  flex: 1 1 100%;
+  margin-top: 0;
+}
+
+.preset-dialog-form .field-label {
+  margin-top: 4px;
+}
+
+.preset-dialog-form .text-input {
+  flex: 0 0 auto;
+  width: 100%;
+  border-radius: 16px;
+}
+
+.preset-dialog-form .form-error {
+  margin-top: 0;
+}
+
+.preset-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+@media (max-width: 700px) {
+  .preset-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .preset-tool-select {
+    max-width: none;
+  }
+
+  .preset-dialog-form {
+    padding: 16px 16px 18px;
+  }
+
+  .preset-dialog-actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}

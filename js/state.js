@@ -12,6 +12,8 @@ export const state = {
   run: null,
   view: 'home',
   activeToolId: 'convert-audio',
+  presetSetupSource: 'av',
+  pendingPresetSetup: null,
   placeholderId: 'pdf-toolkit',
   drawerOpen: false,
   selectedJobId: null,

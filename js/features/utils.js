@@ -122,7 +122,7 @@ function timeLabel(at) {
 
 /* ---------- Outputs, history, library ---------- */
 
-function addOutput({ name, blob, format, source, kind = 'file-text', tool }) {
+function addOutput({ name, blob, format, source, kind = 'file-text', tool, groupId = '', groupSource = '', groupLabel = '', zipName = '' }) {
   const output = {
     id: utils.nextOutputId,
     name,
@@ -133,6 +133,10 @@ function addOutput({ name, blob, format, source, kind = 'file-text', tool }) {
     source: source || '',
     kind,
     tool: tool || utils.activeTool,
+    groupId,
+    groupSource,
+    groupLabel,
+    zipName,
     at: Date.now()
   };
   utils.nextOutputId += 1;
@@ -599,6 +603,7 @@ async function applyRename(overwriteConfirmed) {
   try {
     const outputs = [];
     const snapshot = [];
+    const batchId = `rename-${Date.now().toString(36)}-${utils.nextOutputId}`;
     for (const entry of changing) {
       const bytes = await entry.item.file.arrayBuffer();
       const blob = new Blob([bytes], { type: entry.item.type || 'application/octet-stream' });
@@ -608,7 +613,10 @@ async function applyRename(overwriteConfirmed) {
         format: formatName(entry.name),
         source: entry.item.name,
         kind: 'file-text',
-        tool: 'batch-rename'
+        tool: 'batch-rename',
+        groupId: batchId,
+        groupSource: 'Batch Rename',
+        groupLabel: 'Renamed copies'
       });
       outputs.push(output);
       snapshot.push({ item: entry.item, name: entry.item.name, path: entry.item.path });
@@ -1484,6 +1492,7 @@ async function extractArchive() {
     if (archiveUnsafeCountFrom(extracted.entries || []) > 0) throw new Error(UNSAFE_ARCHIVE_MESSAGE);
     const outputs = [];
     const used = new Set();
+    const batchId = `extract-${Date.now().toString(36)}-${utils.nextOutputId}`;
     for (const file of extracted.files) {
       let name = keepStructure ? file.path : file.path.split('/').pop();
       name = sanitizeFileName(name, 'file');
@@ -1505,7 +1514,11 @@ async function extractArchive() {
         format: formatName(name),
         source: archive.name,
         kind: 'file-text',
-        tool: 'archive'
+        tool: 'archive',
+        groupId: batchId,
+        groupSource: archive.name,
+        groupLabel: 'Extracted files',
+        zipName: `${sanitizeFileName(splitName(archive.name).base || 'archive', 'archive')}-extracted.zip`
       }));
     }
     state.result = {
@@ -1622,6 +1635,100 @@ function renderUtils() {
   renderChecksum();
   renderArchive();
   renderHistory();
+}
+
+/* ---------- Preset capture and apply ---------- */
+
+function renamePresetSummary(options) {
+  const bits = [];
+  if (options.prefix) bits.push(`Prefix “${options.prefix}”`);
+  if (options.suffix) bits.push(`Suffix “${options.suffix}”`);
+  if (options.find) bits.push(`Replace “${options.find}” → “${options.replace}”`);
+  if (options.numbering) bits.push(`Start ${options.start} · 001`);
+  if (!options.preserveExt) bits.push('Drop extension');
+  if (options.caseMode === 'lower') bits.push('Lowercase');
+  else if (options.caseMode === 'upper') bits.push('Uppercase');
+  if (options.trim) bits.push('Trim spaces');
+  return `Batch Rename · ${bits.length ? bits.join(' · ') : 'Defaults'}`;
+}
+
+function captureUtilsSetup() {
+  const tool = UTILITY_TOOL_IDS.has(state.activeToolId) ? state.activeToolId : utils.activeTool;
+  if (tool === 'batch-rename') {
+    const options = ui ? getRenameOptions() : {
+      prefix: '', suffix: '', find: '', replace: '', start: 1, numbering: false,
+      preserveExt: true, trim: false, caseMode: 'keep'
+    };
+    return {
+      category: 'utility',
+      summary: renamePresetSummary(options).slice(0, 90),
+      icon: 'REN',
+      settings: { tool, options }
+    };
+  }
+  if (tool === 'archive') {
+    const keepStructure = ui ? switchOn(ui.archive.keepStructure) : true;
+    return {
+      category: 'utility',
+      summary: `Archive · ${keepStructure ? 'Join folder names' : 'Flat file names'}`,
+      icon: 'ZIP',
+      settings: { tool, mode: archiveMode(), keepStructure }
+    };
+  }
+  if (tool === 'checksum') {
+    const expected = ui ? ui.checksum.expected.value.trim() : utils.checksum.expected.trim();
+    return {
+      category: 'utility',
+      summary: expected ? 'Checksum · Expected hash saved' : 'Checksum · SHA-256 compare',
+      icon: 'SHA',
+      settings: { tool, expected }
+    };
+  }
+  return {
+    category: 'utility',
+    summary: 'Duplicate Finder · Size + SHA-256',
+    icon: 'DUP',
+    settings: { tool: 'duplicate-finder' }
+  };
+}
+
+function applyUtilsSetup(preset) {
+  const source = preset && preset.settings;
+  if (!source || typeof source !== 'object') return false;
+  const tool = UTILITY_TOOL_IDS.has(source.tool) ? source.tool : 'batch-rename';
+  state.activeToolId = tool;
+  utils.activeTool = tool;
+  if (tool === 'batch-rename' && source.options && typeof source.options === 'object') {
+    const options = source.options;
+    if (ui) {
+      ui.rename.prefix.value = typeof options.prefix === 'string' ? options.prefix : '';
+      ui.rename.suffix.value = typeof options.suffix === 'string' ? options.suffix : '';
+      ui.rename.find.value = typeof options.find === 'string' ? options.find : '';
+      ui.rename.replace.value = typeof options.replace === 'string' ? options.replace : '';
+      const start = Math.max(1, parseInt(options.start, 10) || 1);
+      ui.rename.start.value = String(start);
+      setSwitch(ui.rename.numberingToggle, Boolean(options.numbering));
+      setSwitch(ui.rename.preserveToggle, options.preserveExt !== false);
+      setSwitch(ui.rename.trimToggle, Boolean(options.trim));
+      const caseMode = ['keep', 'lower', 'upper'].includes(options.caseMode) ? options.caseMode : 'keep';
+      ui.rename.caseGroup.querySelectorAll('button[data-rename-case]').forEach((button) => {
+        const active = button.dataset.renameCase === caseMode;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-checked', String(active));
+        button.tabIndex = active ? 0 : -1;
+      });
+    }
+  }
+  if (tool === 'archive') {
+    if (source.mode === 'extract' || source.mode === 'pack') utils.archive.mode = source.mode;
+    if (ui) setSwitch(ui.archive.keepStructure, source.keepStructure !== false);
+  }
+  if (tool === 'checksum') {
+    const expected = typeof source.expected === 'string' ? source.expected : '';
+    utils.checksum.expected = expected;
+    if (ui) ui.checksum.expected.value = expected;
+  }
+  return true;
 }
 
 function bindToolEvents() {
@@ -2072,4 +2179,4 @@ function resetUtilsData() {
   renderLibrary();
 }
 
-export { initUtils, renderUtils, resetUtilsData };
+export { initUtils, renderUtils, resetUtilsData, captureUtilsSetup, applyUtilsSetup };

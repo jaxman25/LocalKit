@@ -13,6 +13,7 @@ import {
 } from './config.js';
 import { state } from './state.js';
 import { replaceExtension } from './dom.js';
+import { PRESET_CATEGORIES, presetCategoryLabel } from './presets/model.js';
 
 function readJSON(key, fallback) {
   try {
@@ -65,28 +66,81 @@ function loadInitialState() {
   }
   state.theme = THEME_ORDER.includes(theme) ? theme : 'dark';
 
-  const rawPresets = readJSON(STORAGE.presets, []);
-  state.customPresets = Array.isArray(rawPresets)
-    ? rawPresets.map(normalizePreset).filter(Boolean)
+  const storedPresets = readJSON(STORAGE.presets, null);
+  const legacyPresets = storedPresets === null ? readJSON(STORAGE.presetsLegacy, []) : [];
+  const presetSource = storedPresets === null ? legacyPresets : storedPresets;
+  state.customPresets = Array.isArray(presetSource)
+    ? presetSource.map(normalizePreset).filter(Boolean)
     : [];
+  if (storedPresets === null && state.customPresets.length) persistPresets();
+}
+
+function cloneSettings(value) {
+  try {
+    const cloned = JSON.parse(JSON.stringify(value));
+    return cloned && typeof cloned === 'object' && !Array.isArray(cloned) ? cloned : null;
+  } catch (error) {
+    return null;
+  }
 }
 
 function normalizePreset(raw) {
   if (!raw || typeof raw !== 'object') return null;
   if (typeof raw.id !== 'string' || raw.id.startsWith('builtin-')) return null;
   if (typeof raw.name !== 'string' || !raw.name.trim()) return null;
-  if (!FORMATS[raw.format]) return null;
-  let quality = null;
-  if (raw.format !== 'image/png') {
-    if (!Number.isFinite(raw.quality)) return null;
-    quality = Math.min(100, Math.max(40, Math.round(raw.quality)));
+  let category = raw.category || 'image';
+  if (!PRESET_CATEGORIES.includes(category)) return null;
+  if (!raw.category && !FORMATS[raw.format || (raw.settings && raw.settings.format)]) category = 'image';
+  const rawSettings = raw.settings && typeof raw.settings === 'object' && !Array.isArray(raw.settings)
+    ? raw.settings
+    : null;
+
+  let settings;
+  let summary;
+  let icon;
+  if (category === 'image') {
+    const format = (rawSettings && rawSettings.format) || raw.format;
+    if (!FORMATS[format]) return null;
+    let quality = null;
+    if (format !== 'image/png') {
+      const sourceQuality = rawSettings && rawSettings.quality !== undefined ? rawSettings.quality : raw.quality;
+      if (!Number.isFinite(sourceQuality)) return null;
+      quality = Math.min(100, Math.max(40, Math.round(sourceQuality)));
+    }
+    settings = { format, quality };
+    summary = typeof raw.summary === 'string' && raw.summary.trim()
+      ? raw.summary.trim().slice(0, 90)
+      : `${FORMATS[format].label} · ${format === 'image/png' ? 'Lossless' : `Quality ${quality}%`}`;
+    icon = typeof raw.icon === 'string' && raw.icon.trim() ? raw.icon.trim().slice(0, 5) : FORMATS[format].ext.toUpperCase();
+    return {
+      id: raw.id,
+      name: raw.name.trim().slice(0, 32),
+      category: 'image',
+      summary,
+      icon,
+      settings,
+      format,
+      quality,
+      builtIn: false,
+      createdAt: Number.isFinite(raw.createdAt) ? raw.createdAt : Date.now()
+    };
   }
+
+  settings = cloneSettings(rawSettings);
+  if (!settings) return null;
+  summary = typeof raw.summary === 'string' && raw.summary.trim()
+    ? raw.summary.trim().slice(0, 90)
+    : `${presetCategoryLabel(category)} preset`;
+  icon = typeof raw.icon === 'string' && raw.icon.trim() ? raw.icon.trim().slice(0, 5) : presetCategoryLabel(category).slice(0, 3);
   return {
     id: raw.id,
     name: raw.name.trim().slice(0, 32),
-    format: raw.format,
-    quality,
-    builtIn: false
+    category,
+    summary,
+    icon,
+    settings,
+    builtIn: false,
+    createdAt: Number.isFinite(raw.createdAt) ? raw.createdAt : Date.now()
   };
 }
 
@@ -109,13 +163,19 @@ function allPresets() {
 }
 
 function presetQualityText(preset) {
-  return preset.format === 'image/png' ? 'Lossless' : `Quality ${preset.quality}%`;
+  if (preset.category && preset.category !== 'image') return preset.summary || presetCategoryLabel(preset.category);
+  const format = preset.format || (preset.settings && preset.settings.format);
+  const quality = preset.quality !== undefined ? preset.quality : (preset.settings && preset.settings.quality);
+  return format === 'image/png' ? 'Lossless' : `Quality ${quality}%`;
 }
 
 function isPresetActive(preset) {
-  if (preset.format !== state.format) return false;
-  if (preset.format === 'image/png') return true;
-  return preset.quality === state.quality;
+  if ((preset.category || 'image') !== 'image') return false;
+  const format = preset.format || (preset.settings && preset.settings.format);
+  const quality = preset.quality !== undefined ? preset.quality : (preset.settings && preset.settings.quality);
+  if (format !== state.format) return false;
+  if (format === 'image/png') return true;
+  return quality === state.quality;
 }
 
 function openDatabase() {

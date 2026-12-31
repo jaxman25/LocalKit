@@ -1,2 +1,29 @@
 <div class="context-menu" id="contextMenu" role="menu" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog class="info-dialog preset-dialog" id="savePresetDialog" aria-labelledby="savePresetDialogTitle">
+  <div class="info-dialog-head">
+    <div>
+      <p class="eyebrow">Presets</p>
+      <h2 id="savePresetDialogTitle">Save as preset</h2>
+    </div>
+    <button type="button" class="icon-btn" id="savePresetDialogClose" aria-label="Close save preset">
+      <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+    </button>
+  </div>
+  <form class="preset-dialog-form" id="saveWorkspacePresetForm" novalidate>
+    <div class="preset-dialog-setup">
+      <span class="badge preset-category-badge" id="savePresetDialogCategory">IMAGE</span>
+      <p class="field-help" id="savePresetDialogSetup"></p>
+    </div>
+    <label class="field-label" for="savePresetName">Preset name</label>
+    <input class="text-input" id="savePresetName" name="savePresetName" type="text" maxlength="32" placeholder="e.g. Blog images" autocomplete="off">
+    <p class="form-error" id="savePresetError" role="alert" hidden></p>
+    <div class="preset-dialog-actions">
+      <button type="button" class="btn btn--small btn--soft" id="savePresetCancel">Cancel</button>
+      <button type="submit" class="btn btn--small btn--primary" id="savePresetConfirm">
+        <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+        Save preset
+      </button>
+    </div>
+  </form>
+</dialog>

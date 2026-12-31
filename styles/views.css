@@ -36,6 +36,20 @@
   text-wrap: pretty;
 }
 
+.save-preset-btn {
+  flex: 0 0 auto;
+  min-height: 38px;
+  margin-top: 2px;
+  padding: 0 14px;
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+
+.save-preset-btn .icon {
+  width: 14px;
+  height: 14px;
+}
+
 .back-btn {
   width: 40px;
   height: 40px;

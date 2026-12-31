@@ -25,7 +25,8 @@ import {
   supports51,
   maxSampleRate,
   codecAllowed,
-  defaultVideoCodec
+  defaultVideoCodec,
+  defaultAvSettings
 } from '../av/formats.js';
 import {
   addAvFiles,
@@ -47,6 +48,7 @@ import { showToast } from '../ui/toast.js';
 import { bindHold } from '../ui/hold.js';
 import { icon, formatBytes, plural } from '../dom.js';
 import { renderLibrary } from './library.js';
+import { avOutputGroup, buildOutputBundleControls } from './output-bundles.js';
 import { refreshQueueCounts } from './queue-view.js';
 import { logEvent } from './logs.js';
 
@@ -315,6 +317,106 @@ function setSetting(key, value) {
   renderAv();
 }
 
+function describeAvSetup(settings, category) {
+  const task = settings.task || 'convert';
+  if (task === 'clip-gif') return `GIF clip · ${settings.gifLength}s · ${settings.gifFps} fps · ${settings.gifWidth}px`;
+  if (task === 'split-time') return `Split every ${settings.splitSeconds}s`;
+  if (task === 'extract-subs') return 'Extract subtitles · SRT';
+  const format = getFormat(settings.format) || AUDIO_FORMATS.mp3;
+  if (format.kind === 'video') {
+    const preset = VIDEO_PRESETS[settings.videoPreset] || VIDEO_PRESETS.medium;
+    const codecId = format.codecs.includes(settings.videoCodec) ? settings.videoCodec : format.codecs[0];
+    const codec = VIDEO_CODECS[codecId] ? VIDEO_CODECS[codecId].label : codecId;
+    const base = preset.copy ? `${format.label} · Copy video` : `${format.label} · ${codec} · ${preset.label}`;
+    return settings.customMaxHeight && String(settings.customMaxHeight) !== '1080' && preset.id === 'custom'
+      ? `${base} · ${settings.customMaxHeight}p`
+      : base;
+  }
+  if (format.lossless) {
+    return `${format.label} · Lossless`;
+  }
+  let summary = `${format.label} · ${settings.bitrateKbps} kbps ${String(settings.bitrateMode || 'cbr').toUpperCase()}`;
+  if (settings.sampleRate !== 'auto') summary += ` · ${settings.sampleRate} Hz`;
+  if (settings.channels !== 'auto') summary += ` · ${settings.channels === '5.1' ? '5.1' : settings.channels} ch`;
+  return summary;
+}
+
+function captureAvSetup() {
+  const settings = { ...defaultAvSettings(), ...av.settings, subtitleFileId: null, burnSubtitles: false };
+  const format = getFormat(settings.format) || AUDIO_FORMATS.mp3;
+  const task = settings.task || 'convert';
+  const category = task !== 'convert' || format.kind === 'video' ? 'video' : 'audio';
+  const icon = task === 'clip-gif' ? 'GIF'
+    : task === 'split-time' ? 'SPL'
+      : task === 'extract-subs' ? 'SRT'
+        : format.label.toUpperCase();
+  let summary = describeAvSetup(settings, category);
+  if (task === 'convert') {
+    const polish = [];
+    if (settings.eq && settings.eq !== 'off') polish.push((EQ_PRESETS[settings.eq] || {}).label || settings.eq);
+    if (settings.loudness && settings.loudness !== 'off') polish.push(`${settings.loudness} LUFS`);
+    if (settings.balance && settings.balance !== 'off') polish.push(`Balance ${settings.balance}`);
+    if (polish.length) summary += ` · ${polish.join(' · ')}`;
+  }
+  return { category, summary, icon, settings };
+}
+
+function applyAvSetup(preset) {
+  const source = preset && preset.settings;
+  if (!source || typeof source !== 'object') return false;
+  const defaults = defaultAvSettings();
+  const next = defaultAvSettings();
+  Object.keys(defaults).forEach((key) => {
+    if (key === 'subtitleFileId' || key === 'burnSubtitles') return;
+    if (!Object.prototype.hasOwnProperty.call(source, key)) return;
+    const fallback = defaults[key];
+    const value = source[key];
+    if (typeof fallback === 'number') {
+      const numeric = Number(value);
+      if (Number.isFinite(numeric)) next[key] = numeric;
+    } else if (typeof fallback === 'boolean') {
+      next[key] = Boolean(value);
+    } else if (typeof value === 'string') {
+      next[key] = value;
+    }
+  });
+  if (!getFormat(next.format)) return false;
+  if (!TASKS.some((item) => item.id === next.task)) next.task = 'convert';
+  next.subtitleFileId = null;
+  next.burnSubtitles = false;
+  const format = getFormat(next.format);
+  if (format.kind === 'video' && !codecAllowed(next.format, next.videoCodec)) next.videoCodec = defaultVideoCodec(next.format);
+  const modes = modesForFormat(next.format);
+  if ((format.kind === 'video' || !format.lossless) && !modes.includes(next.bitrateMode)) next.bitrateMode = modes[0] || 'cbr';
+  if (next.sampleRate !== 'auto' && Number(next.sampleRate) > maxSampleRate(next.format)) next.sampleRate = 'auto';
+  if (next.channels === '5.1' && !supports51(next.format)) next.channels = 'auto';
+  Object.assign(av.settings, next);
+
+  const category = preset.category === 'video' ? 'video' : 'audio';
+  let toolId = category === 'video' ? 'video-to-video' : 'convert-audio';
+  if (next.task === 'clip-gif') toolId = 'video-to-gif';
+  else if (next.task === 'extract-subs') toolId = 'video-to-audio';
+  state.activeToolId = toolId;
+  const conf = AV_TOOLS[toolId];
+  if (ui && conf) {
+    ui.title.textContent = conf.title;
+    ui.lede.textContent = conf.lede;
+  }
+
+  Object.keys(groupOpen).forEach((key) => { groupOpen[key] = false; });
+  groupOpen.format = true;
+  if (next.task === 'convert') {
+    if (format.kind === 'video') {
+      groupOpen.video = true;
+      if ((next.crop || '').trim() || next.stabilize) groupOpen.tools = true;
+    } else {
+      groupOpen.audio = true;
+    }
+    if (next.loudness !== 'off' || next.eq !== 'off' || next.balance !== 'off') groupOpen.polish = true;
+  }
+  return true;
+}
+
 function openAvTool(toolId) {
   const conf = AV_TOOLS[toolId];
   if (!conf) return;
@@ -516,17 +618,21 @@ function buildJobCard(job) {
   card.append(row);
 
   if (job.status === 'done' && job.outputs.length) {
-    const list = make('div', 'av-output-list');
-    job.outputs.forEach((output) => {
-      const link = document.createElement('a');
-      link.className = 'av-download';
-      link.href = output.url;
-      link.download = output.name;
-      link.title = `Download ${output.name}`;
-      link.append(icon('download', 14), make('span', 'av-download-name', output.name), make('span', 'av-download-size', formatBytes(output.size)));
-      list.append(link);
-    });
-    card.append(list);
+    if (job.outputs.length > 1) {
+      card.append(buildOutputBundleControls(avOutputGroup(job)));
+    } else {
+      const list = make('div', 'av-output-list');
+      job.outputs.forEach((output) => {
+        const link = document.createElement('a');
+        link.className = 'av-download';
+        link.href = output.url;
+        link.download = output.name;
+        link.title = `Download ${output.name}`;
+        link.append(icon('download', 14), make('span', 'av-download-name', output.name), make('span', 'av-download-size', formatBytes(output.size)));
+        list.append(link);
+      });
+      card.append(list);
+    }
   }
   return card;
 }
@@ -1166,4 +1272,4 @@ export function initAv() {
   renderAv();
 }
 
-export { renderAv, openAvTool, onViewChange, AV_TOOL_IDS };
+export { renderAv, openAvTool, onViewChange, AV_TOOL_IDS, captureAvSetup, applyAvSetup };

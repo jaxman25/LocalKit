@@ -132,6 +132,7 @@ function resetAllData() {
   state.quality = DEFAULT_SETTINGS.quality;
   removeKey(STORAGE.settings);
   removeKey(STORAGE.presets);
+  removeKey(STORAGE.presetsLegacy);
   removeKey(STORAGE.theme);
   removeKey(STORAGE.drawer);
   removeKey(AV_HISTORY_KEY);

@@ -16,6 +16,13 @@ import { logEvent } from '../features/logs.js';
 import { renderPlaceholderView, writeViewHash } from './prepaint.js';
 
 const INSPECTOR_TOOLS = new Set(['edit-metadata', 'media-info', 'exif-removal', 'clean-exif-folder']);
+var viewHooks;
+
+function registerViewHook(fn) {
+  if (typeof fn !== 'function') return;
+  if (!viewHooks) viewHooks = [];
+  if (!viewHooks.includes(fn)) viewHooks.push(fn);
+}
 
 function activeTabFor(view) {
   return TAB_PARENT[view] || 'home';
@@ -53,6 +60,10 @@ function switchView(view, options = {}) {
   if (next === 'utils' && !UTILITY_TOOL_IDS.has(state.activeToolId)) state.activeToolId = 'batch-rename';
   if (next === 'av' && !AV_TOOL_IDS.has(state.activeToolId)) state.activeToolId = 'convert-audio';
   if (next === 'inspector' && !INSPECTOR_TOOLS.has(state.activeToolId)) state.activeToolId = 'edit-metadata';
+  if (next === 'convert') state.presetSetupSource = 'image';
+  else if (next === 'av') state.presetSetupSource = 'av';
+  else if (next === 'pdf') state.presetSetupSource = 'pdf';
+  else if (next === 'utils') state.presetSetupSource = 'utils';
 
   state.view = next;
   dom.views.forEach((section) => {
@@ -71,6 +82,7 @@ function switchView(view, options = {}) {
   if (next === 'utils') renderUtils();
   if (next === 'settings') updateSettingsUI();
   onViewChange(next);
+  if (viewHooks) viewHooks.forEach((fn) => fn(next));
   if (changed) {
     window.scrollTo(0, 0);
     logEvent(`View: ${placeholderId ? `soon-${placeholderId}` : next}`);
@@ -83,4 +95,4 @@ function focusVisibleTab(view) {
   if (matches.length) matches[0].focus({ preventScroll: true });
 }
 
-export { setActiveTab, switchView, focusVisibleTab };
+export { setActiveTab, switchView, focusVisibleTab, registerViewHook };

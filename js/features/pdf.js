@@ -1620,6 +1620,90 @@ function initPdf() {
   renderPdf();
 }
 
+/* ---------- Preset capture and apply ---------- */
+
+function capturePdfSetup() {
+  const tab = TABS.includes(pdf.activeTab) ? pdf.activeTab : 'pages';
+  const split = pdf.settings.split;
+  const sec = pdf.settings.security;
+  const ex = pdf.settings.extras;
+  const security = {
+    action: SECURITY_ACTIONS.some((item) => item.value === sec.action) ? sec.action : 'watermark',
+    watermarkText: String(sec.watermarkText || 'Confidential').slice(0, 80),
+    opacity: clamp(Number(sec.opacity) || 18, 5, 60),
+    position: ['center', 'corner', 'tile'].includes(sec.position) ? sec.position : 'center',
+    compressLevel: ['light', 'medium', 'strong'].includes(sec.compressLevel) ? sec.compressLevel : 'medium'
+  };
+  const extras = {
+    action: ex.action === 'export' ? 'export' : 'photos',
+    pageSize: ['a4', 'letter', 'auto'].includes(ex.pageSize) ? ex.pageSize : 'a4',
+    maxMb: clamp(Number(ex.maxMb) || 10, 1, 100),
+    exportFormat: ex.exportFormat === 'jpg' ? 'jpg' : 'png',
+    exportPages: String(ex.exportPages || '')
+  };
+  let summary;
+  if (tab === 'merge') {
+    summary = 'Merge · Combine PDFs';
+  } else if (tab === 'split') {
+    summary = split.mode === 'explode' ? 'Split · One PDF per page' : 'Split · Custom ranges';
+  } else if (tab === 'security') {
+    if (security.action === 'encrypt') summary = 'Add password · AES-256';
+    else if (security.action === 'decrypt') summary = 'Remove password · Hold to confirm';
+    else if (security.action === 'watermark') summary = `Watermark · ${security.position} · ${security.opacity}%`;
+    else summary = `Compress · JPEG raster · ${security.compressLevel}`;
+  } else if (tab === 'extras') {
+    summary = extras.action === 'export'
+      ? `Export images · ${extras.exportFormat.toUpperCase()}${extras.exportPages.trim() ? ` · pages ${extras.exportPages.trim()}` : ''}`
+      : `Photos to PDF · ${extras.pageSize.toUpperCase()} · max ${extras.maxMb} MB`;
+  } else {
+    summary = 'Pages · Organize pages';
+  }
+  return {
+    category: 'pdf',
+    summary,
+    icon: 'PDF',
+    settings: {
+      activeTab: tab,
+      split: { mode: split.mode === 'explode' ? 'explode' : 'ranges', ranges: String(split.ranges || '') },
+      security,
+      extras
+    }
+  };
+}
+
+function applyPdfSetup(preset) {
+  const source = preset && preset.settings;
+  if (!source || typeof source !== 'object') return false;
+  const nextTab = TABS.includes(source.activeTab) ? source.activeTab : 'pages';
+  if (source.split && typeof source.split === 'object') {
+    pdf.settings.split.mode = source.split.mode === 'explode' ? 'explode' : 'ranges';
+    if (typeof source.split.ranges === 'string') pdf.settings.split.ranges = source.split.ranges.slice(0, 120);
+  }
+  if (source.security && typeof source.security === 'object') {
+    const sec = pdf.settings.security;
+    const sourceSec = source.security;
+    if (SECURITY_ACTIONS.some((item) => item.value === sourceSec.action)) sec.action = sourceSec.action;
+    if (typeof sourceSec.watermarkText === 'string') sec.watermarkText = sourceSec.watermarkText.slice(0, 80);
+    if (Number.isFinite(Number(sourceSec.opacity))) sec.opacity = clamp(Number(sourceSec.opacity), 5, 60);
+    if (['center', 'corner', 'tile'].includes(sourceSec.position)) sec.position = sourceSec.position;
+    if (['light', 'medium', 'strong'].includes(sourceSec.compressLevel)) sec.compressLevel = sourceSec.compressLevel;
+    sec.password = '';
+    sec.currentPassword = '';
+  }
+  if (source.extras && typeof source.extras === 'object') {
+    const ex = pdf.settings.extras;
+    const sourceEx = source.extras;
+    if (sourceEx.action === 'export' || sourceEx.action === 'photos') ex.action = sourceEx.action;
+    if (['a4', 'letter', 'auto'].includes(sourceEx.pageSize)) ex.pageSize = sourceEx.pageSize;
+    if (Number.isFinite(Number(sourceEx.maxMb))) ex.maxMb = clamp(Number(sourceEx.maxMb), 1, 100);
+    if (sourceEx.exportFormat === 'jpg' || sourceEx.exportFormat === 'png') ex.exportFormat = sourceEx.exportFormat;
+    if (typeof sourceEx.exportPages === 'string') ex.exportPages = sourceEx.exportPages.slice(0, 120);
+  }
+  pdf.activeTab = nextTab;
+  state.activeToolId = 'pdf-toolkit';
+  return true;
+}
+
 /* ---------- Persistence and queue clearing ---------- */
 
 async function restorePdfJobsFromDatabase() {
@@ -1675,5 +1759,7 @@ export {
   restorePdfJobsFromDatabase,
   clearPdfJobs,
   resetPdfData,
-  handlePdfFiles
+  handlePdfFiles,
+  capturePdfSetup,
+  applyPdfSetup
 };

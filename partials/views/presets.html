@@ -6,7 +6,7 @@
     <div class="subpage-head-copy">
       <p class="eyebrow">Settings · Presets</p>
       <h1 id="presetsTitle" class="subpage-title">Save the settings you use most.</h1>
-      <p class="subpage-lede">A preset stores an image output format and quality level. Apply one here, or from the Convert Image screen.</p>
+      <p class="subpage-lede">Save a setup from Image, Audio, Video, PDF, or Files &amp; Utilities. Apply a preset to open its workspace with those settings ready.</p>
     </div>
   </header>
 
@@ -14,7 +14,17 @@
     <div class="preset-save-copy">
       <p class="eyebrow">Current setup</p>
       <h2 id="savePresetTitle">Save current settings as a preset</h2>
-      <p class="field-help" id="currentSetupText">WebP · Quality 90%</p>
+      <div class="preset-setup-row">
+        <label class="field-label" for="presetToolSelect">Tool setup</label>
+        <select class="text-input preset-tool-select" id="presetToolSelect" autocomplete="off">
+          <option value="image">Image · Convert Image</option>
+          <option value="av">Audio / Video</option>
+          <option value="pdf">PDF Toolkit</option>
+          <option value="utils">Files &amp; Utilities</option>
+        </select>
+        <span class="badge preset-category-badge" id="presetSetupBadge">AUDIO</span>
+      </div>
+      <p class="field-help" id="currentSetupText">MP4 · H.264 · Medium</p>
     </div>
     <form class="preset-form" id="presetForm" novalidate>
       <label class="visually-hidden" for="presetName">Preset name</label>
@@ -27,10 +37,20 @@
     <p class="form-error" id="presetFormError" role="alert" hidden></p>
   </section>
 
-  <section class="preset-section" aria-labelledby="allPresetsTitle">
+  <section class="preset-section" aria-labelledby="savedPresetsTitle">
     <div class="section-head">
-      <h2 id="allPresetsTitle">All presets</h2>
-      <span class="field-help" id="presetSummary">3 built-in</span>
+      <h2 id="savedPresetsTitle">Saved presets</h2>
+      <span class="field-help" id="presetSummary">0 saved presets · 3 built-in</span>
     </div>
-    <div class="preset-list" id="presetList"></div>
+    <div class="preset-list preset-groups" id="presetList"></div>
+    <div class="preset-empty" id="presetEmpty">No saved presets yet. Save one from any tool.</div>
   </section>
+
+  <section class="preset-section" aria-labelledby="builtInPresetsTitle">
+    <div class="section-head">
+      <h2 id="builtInPresetsTitle">Built-in presets</h2>
+      <span class="field-help">3 image presets</span>
+    </div>
+    <div class="preset-list" id="presetBuiltinList"></div>
+  </section>
+</section>

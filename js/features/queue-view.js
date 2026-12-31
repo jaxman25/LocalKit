@@ -6,6 +6,7 @@ import { av } from '../av/state.js';
 import { pdf } from '../pdf/state.js';
 import { dom, icon, formatBytes, sourceLabel, plural, statusLabel, statusPill, setDimsContent, makeThumb } from '../dom.js';
 import { activeToolContext, MIXED_COPY } from './queue-context.js';
+import { pdfOutputGroup, buildOutputBundleCard } from './output-bundles.js';
 
 function avVisibleCount() {
   return av.jobs.filter((job) => !job.hidden).length + av.pendingCues.length;
@@ -148,6 +149,20 @@ function buildQueueCard(job) {
 
 /* PDF jobs use the same drawer and Home card shape as image jobs. */
 function buildPdfQueueCard(job) {
+  const outputs = Array.isArray(job.outputs) ? job.outputs : [];
+  if (job.status === 'done' && outputs.length > 1) {
+    const group = pdfOutputGroup(job);
+    return buildOutputBundleCard(group, {
+      tag: 'article',
+      variant: 'queue',
+      className: 'q-card--pdf',
+      attrs: {
+        'data-pdf-card': String(job.id),
+        'aria-label': `${group.source} — ${group.summary}`
+      }
+    });
+  }
+
   const card = document.createElement('article');
   card.className = 'q-card q-card--pdf';
   card.dataset.pdfCard = String(job.id);
@@ -176,7 +191,6 @@ function buildPdfQueueCard(job) {
   subRow.append(statusPill(job));
   const meta = document.createElement('span');
   meta.className = 'q-meta';
-  const outputs = Array.isArray(job.outputs) ? job.outputs : [];
   const formats = [...new Set(outputs.map((output) => String(output.format || 'pdf').toUpperCase()))];
   const target = formats.length ? formats.join(' + ') : 'PDF';
   meta.textContent = `${job.taskLabel} · ${formatBytes(job.inputSize || 0)} → ${target}`;

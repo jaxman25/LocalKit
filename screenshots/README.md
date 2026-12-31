@@ -1,6 +1,6 @@
-# LocalKit v0.8 screenshots
+# LocalKit v0.9 screenshots
 
-Screenshots of the current LocalKit build, captured in headless Chrome from the real app, with real generated media files, real in-browser conversions, and real Files & Utilities fixture files.
+Screenshots of the current LocalKit build, captured in headless Chrome from the real app, with real generated media files, real in-browser conversions, real Files & Utilities fixtures, a generated 20-page PDF for the grouped-output flow, and saved presets created through each workspace dialog.
 
 - Desktop viewport: **1440×900**
 - Mobile viewport: **390×844** (emulated touch)
@@ -191,6 +191,40 @@ _Number 13 (`13-coming-soon-pdf-toolkit-*.png`) was removed because PDF Toolkit 
 | `22-tools-utilities-live-desktop.png` | 1440×900 | Files & Utilities section with Batch Rename, Duplicate Finder, Checksum (SHA-256), and Archive (Zip / 7z) as working cards with no Soon pill; OCR retains its **Soon** pill. |
 | `22-tools-utilities-live-mobile.png` | 390×844 | Same live Files & Utilities cards on mobile with the floating **‹ Tools** pill. |
 
+### 23 — Library with a grouped 20-file output
+
+| File | Size | What it shows |
+| --- | --- | --- |
+| `23-library-grouped-desktop.png` | 1440×900 | Library with a single compact row for `icon-192.jpg` and one grouped card for `java-notes.pdf`: **Done** pill, `20 files · 2.60 MB · Export images → PNG`, white **Download all (.zip)** pill, secondary **View files (20)** disclosure. |
+| `23-library-grouped-expanded-desktop.png` | 1440×900 | Same card expanded: **Hide files (20)** with 20 file rows (`java-notes-page-01.png` … `java-notes-page-20.png`), each with format, size, and a **Download** pill. |
+| `23-library-grouped-mobile.png` | 390×844 | Mobile Library with the grouped card and single image row, zero horizontal overflow. |
+| `23-library-grouped-expanded-mobile.png` | 390×844 | Mobile grouped card expanded to its 20 file rows. |
+
+### 24 — Queue drawer with grouped output and ZIP download
+
+| File | Size | What it shows |
+| --- | --- | --- |
+| `24-queue-drawer-grouped-desktop.png` | 1440×900 | Desktop Queue drawer with the single image job and the grouped PDF job card: **Done**, `20 files · 2.60 MB · Export images → PNG`, white **Download all (.zip)**, and **View files (20)**. |
+| `24-queue-drawer-expanded-desktop.png` | 1440×900 | Drawer grouped card expanded to the 20 PNG file rows with per-file **Download** pills. |
+| `24-queue-drawer-grouped-mobile.png` | 390×844 | Mobile drawer with the same grouped card and **Download all (.zip)**. |
+| `24-queue-drawer-expanded-mobile.png` | 390×844 | Mobile drawer expanded, with the fixed drawer footer clear of the list. |
+
+### 25 — Settings → Presets: saved presets across categories
+
+| File | Size | What it shows |
+| --- | --- | --- |
+| `25-presets-saved-desktop.png` | 1440×900 | Scrolled desktop Presets page: **Current setup** card (`Image · Convert Image`, **IMAGE**, `JPG · Quality 75%`), **Saved presets** heading with `5 saved presets · 3 built-in`, and category groups with badges for `IMAGE` (`JPG 75`, **In use**), `AUDIO` (`MP3 mobile`), `VIDEO` (`Small MP4`), `PDF` (`PDF PNG pages`), and `UTILITY` (`Trip rename`). |
+| `25-presets-saved-full-desktop.png` | 1440×1790 (full-page extra) | Whole desktop Presets page: current setup selector, all five saved category groups, and the separate **Built-in presets** section with **Built-in** tags (`Web ready`, `Share-friendly JPG`, `Lossless PNG`). |
+| `25-presets-saved-mobile.png` | 390×844 | Scrolled mobile Presets page: **Saved presets** with `IMAGE`, `AUDIO`, and `VIDEO` cards and **Hold to delete** controls. |
+| `25-presets-saved-full-mobile.png` | 390×2490 (full-page extra) | Whole mobile Presets page: current setup, all five saved categories, and the three built-in presets. |
+
+### 26 — Save-as-preset dialog in a workspace
+
+| File | Size | What it shows |
+| --- | --- | --- |
+| `26-save-preset-dialog-desktop.png` | 1440×900 | Convert Image workspace with the header **Save as preset** action open: dialog shows the **IMAGE** badge, `JPG · Quality 75%` setup summary, preset-name field, **Cancel**, and **Save preset**. |
+| `26-save-preset-dialog-mobile.png` | 390×844 | Same dialog on mobile, fitted inside the 390 px viewport with zero horizontal overflow. |
+
 ## Checks run with this capture set
 
 - **Files & Utilities operations (72/72 passed):** headless Chrome at 1440×900 with real local fixture files and real downloaded blobs. Covered: Batch Rename preview pattern/suffix/sequence/case/trim/extension, Search Expand, row menu, Apply producing renamed downloaded copies and Library outputs, Undo, and Hold to Confirm overwrite; Duplicate Finder size + SHA-256 scan with skeleton handoff, alternating rows, Toggle Squash, last-keep guard, row menu, Hold to Confirm removal with reclaimed-space summary; Checksum real SHA-256 vectors, monospace hash fields, Copy toast, Match and Mismatch banners, batch filtering and menu; Archive folder pack to a valid ZIP signature, ZIP extraction and content check, 7z listing and extraction, progress CTA on a real pack, unsafe `../` and absolute-path listing checks, hold-to-reject with clear error card and no extraction of unsafe entries; Utility context copy in the queue sheet and Home empty state; Library outputs, History, and Settings reset clearing utility state; zero console or runtime errors.
@@ -199,13 +233,14 @@ _Number 13 (`13-coming-soon-pdf-toolkit-*.png`) was removed because PDF Toolkit 
 - **PDF operations (54/54 passed):** headless Chrome at 1440×900 with real local PDFs (`sample.pdf` 4 pages, `second.pdf` 2 pages, an encrypted fixture produced by the app, `big.pdf` 10 pages) and two PNGs checked by reloading each output blob with the vendored pdf-lib. Covered: Tools card active with no Soon pill (8 Soon pills remained at v0.7); PDF header/subtitle and five tabs; Pages thumbnail count, `#1A1A1A` cards, selected `#D9D9D9`/`#0B0B0B`, active white outline, `#6B6B6B` drag handle, rotate 90°, drag reorder, hold delete, origin-aware page menu with hold delete, Save edited PDF (3 pages with rotation), Extract selected (1 page); Merge drag reorder and custom ranges (4 pages); Split custom ranges (2 outputs, 2 and 1 pages) and one PDF per page (4 outputs) with live name previews; AES-256 Add password (encrypted flag set, secret opens, wrong password rejected), encrypted file load into the workspace, hold-to-confirm **Remove password** (normal click ignored; output loads without a password, 4 pages); tiled watermark at 30%; strong compression; Photos to PDF (2 pages, under 5 MB); PNG export (2 outputs, real PNG signature); 11 jobs reflected in top-bar counter, drawer PDF cards/download pills, Home card, Library (16/16 outputs with Download pills), and History; hold clear queue resets PDF jobs and counter and switches Home/drawer copy to “Add PDFs from the PDF Toolkit.” / **Go to PDF Toolkit** / **Open PDF Toolkit** routing to `pdf`; Settings **Clear local data** clears PDF jobs, docs, images, and history; existing Image and Audio/Video workspaces still load; zero console or runtime errors.
 - **Clean-profile layout, persistence and capture (68/68 passed):** Tools grid showed PDF Toolkit without Soon (8 Soon pills at v0.7); hard refresh restores a finished PDF job into Home, Queue drawer, and Library; service worker cache `localkit-shell-v0.7.0` is present; active compression shows real progress in the CTA and drawer; Home hides the empty state, anchors the PDF card 16 px below the top bar on desktop and 12 px on mobile, and the floating pill does not overlap the card; zero horizontal overflow at 1440×900 and 390×844 on Tools, every PDF tab, Library, Home, and Tools mobile middle; every new or updated PNG has exactly 0 colored pixels and the expected dimensions.
 - **Retained earlier checks:** the prior module screenshot sets (Home, Library, Settings, AV, Image, PDF, queue states) remain unchanged apart from the updated 02 Tools grid images and the new 18–22 set. Earlier runs checked real FFmpeg conversions, queue drawer behavior, hard-refresh first paint, and zero stray colors across all retained PNGs.
-- **Dimensions and palette:** all 74 PNGs checked. 67 are exactly 1440×900 or 390×844. 7 are full-page extras (`02-tools-full-desktop`, `02-tools-full-mobile`, `04-settings-full-desktop`, `04-settings-full-mobile`, `10-convert-image-full-desktop`, `10-convert-image-full-mobile`, `14-pdf-pages-full-desktop`). Every pixel in every PNG has R = G = B (0 colored pixels); the 20 new or updated PNGs were re-verified after capture.
+- **v0.9 grouped outputs and typed presets (86/86 passed):** fresh headless Chrome profile at 1440×900 and emulated 390×844 with a generated 20-page `java-notes.pdf` and `icons/icon-192.png`. Covered: PDF **Export pages → PNG** grouped into one Library card and one Queue drawer card with **Done**, `20 files · 2.60 MB · Export images → PNG`, **Download all (.zip)**, and **View files (20)**; expansion showed 20 file rows with 20 **Download** pills; **Download all (.zip)** in Library and in the drawer showed the `Zipping …%` Button-to-Progress state and produced a valid ZIP with 20 named non-zero PNG entries and no unsafe paths; one converted image stayed a standard compact row; saving and applying presets from Image, Audio (MP3 128 kbps), Video (MP4 Small), PDF (Export PNG pages 1–2), and Batch Rename routed to each workspace with the matching `Applying "…" preset in …` toast and restored settings; category badges/groups, **Saved presets** heading, three **Built-in** presets, the exact empty-state copy, **Current setup** selector following the last active workspace, hold-to-delete, Hold to clear queue, and **Clear local data** removing saved presets while keeping built-ins; Home queue cards kept their top spacing and mobile fit; zero horizontal overflow at every checked state; zero browser runtime errors; all 106 shell files cached by `localkit-shell-v0.9.0`; every new PNG checked with 0 colored pixels.
+- **Dimensions and palette:** all 88 PNGs checked. 79 are exactly 1440×900 or 390×844. 9 are full-page extras (`02-tools-full-desktop`, `02-tools-full-mobile`, `04-settings-full-desktop`, `04-settings-full-mobile`, `10-convert-image-full-desktop`, `10-convert-image-full-mobile`, `14-pdf-pages-full-desktop`, `25-presets-saved-full-desktop`, `25-presets-saved-full-mobile`). Every pixel in every PNG has R = G = B (0 colored pixels); the 14 new PNGs in the 23–26 set were verified after capture.
 
 ## Capture notes
 
 - Scrolled views are detail views of the same page.
 - PDF and Files & Utilities flows used a fresh browser profile with cleared origin storage before the progress/Library/Home flow, so counters reset between runs.
-- Fixtures: PDFs `sample.pdf` (4 pages: One, Two, Three, Four), `second.pdf` (2 pages: Alpha, Beta), `encrypted.pdf` (AES-256 output of the app), and `big.pdf` (10 pages with a grayscale embedded image); images `icon-192.png` and `icon-512.png` are grayscale app icons. Files & Utilities fixtures: `rename-one.txt`, `rename two.txt`, `rename-three.txt`, three identical 32-byte `dup-*.txt` files, `hash.txt` (SHA-256 `4d810e9e8017aaccc2573e3925be756cf8dae6edc80f5faaa6abc7e537c433a5`), a two-file folder tree, `safe.zip`, `unsafe.zip` (`../evil.txt`), `absolute.zip`, and a generated `arch.7z`.
+- Fixtures: PDFs `sample.pdf` (4 pages: One, Two, Three, Four), `second.pdf` (2 pages: Alpha, Beta), `encrypted.pdf` (AES-256 output of the app), and `big.pdf` (10 pages with a grayscale embedded image); images `icon-192.png` and `icon-512.png` are grayscale app icons. The v0.9 grouped-output run generated `java-notes.pdf` (20 pages, 19,312 bytes) with pdf-lib and saved the presets `JPG 75`, `MP3 mobile`, `Small MP4`, `PDF PNG pages`, and `Trip rename`. Files & Utilities fixtures: `rename-one.txt`, `rename two.txt`, `rename-three.txt`, three identical 32-byte `dup-*.txt` files, `hash.txt` (SHA-256 `4d810e9e8017aaccc2573e3925be756cf8dae6edc80f5faaa6abc7e537c433a5`), a two-file folder tree, `safe.zip`, `unsafe.zip` (`../evil.txt`), `absolute.zip`, and a generated `arch.7z`.
 - The top bar is sticky on mobile, so scrolled mobile views show it at the top while content passes under it.
 - The disabled queue-sheet action pill uses flat `#333333` instead of opacity, so its pixels stay strictly gray.
 - Active PDF progress and Archive ZIP progress were captured with Chrome CPU throttling on real local jobs. No fake timers, mock progress, or staged UI states were used.

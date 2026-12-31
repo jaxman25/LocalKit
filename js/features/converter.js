@@ -6,6 +6,17 @@ import { dom } from '../dom.js';
 import { saveSettings, replaceAllPersisted, allPresets, presetQualityText, isPresetActive } from '../storage.js';
 import { renderAll } from '../main.js';
 
+function captureImageSetup() {
+  const format = FORMATS[state.format];
+  const isPng = state.format === 'image/png';
+  return {
+    category: 'image',
+    summary: `${format.label} · ${isPng ? 'Lossless' : `Quality ${state.quality}%`}`,
+    icon: format.ext.toUpperCase(),
+    settings: { format: state.format, quality: isPng ? null : state.quality }
+  };
+}
+
 function syncControls() {
   const format = FORMATS[state.format];
   const formatIndex = FORMAT_ORDER.indexOf(state.format);
@@ -42,23 +53,24 @@ function syncControls() {
     ? 'You can keep browsing. Conversion continues in the background.'
     : 'or pick them from your device. Nothing is uploaded.';
 
-  dom.currentSetupText.textContent = `Current setup: ${format.label} · ${isPng ? 'Lossless' : `Quality ${state.quality}%`}`;
 }
 
 function renderQuickPresets() {
   const fragment = document.createDocumentFragment();
-  allPresets().forEach((preset) => {
+  allPresets().filter((preset) => (preset.category || 'image') === 'image').forEach((preset) => {
+    const formatId = preset.format || (preset.settings && preset.settings.format);
+    const quality = preset.quality !== undefined ? preset.quality : (preset.settings && preset.settings.quality);
     const button = document.createElement('button');
     button.type = 'button';
     button.className = `preset-chip${isPresetActive(preset) ? ' is-active' : ''}`;
     button.dataset.presetId = preset.id;
     button.disabled = state.converting;
-    button.title = `${preset.name} · ${FORMATS[preset.format].label} · ${presetQualityText(preset)}`;
+    button.title = `${preset.name} · ${FORMATS[formatId].label} · ${presetQualityText(preset)}`;
     const name = document.createElement('span');
     name.textContent = preset.name;
     const meta = document.createElement('span');
     meta.className = 'preset-chip-meta';
-    meta.textContent = preset.format === 'image/png' ? 'PNG' : `${FORMATS[preset.format].label} ${preset.quality}`;
+    meta.textContent = formatId === 'image/png' ? 'PNG' : `${FORMATS[formatId].label} ${quality}`;
     button.append(name, meta);
     fragment.append(button);
   });
@@ -99,4 +111,4 @@ function setQuality(next) {
   renderAll();
 }
 
-export { syncControls, renderQuickPresets, invalidateOutputs, setFormat, setQuality };
+export { captureImageSetup, syncControls, renderQuickPresets, invalidateOutputs, setFormat, setQuality };

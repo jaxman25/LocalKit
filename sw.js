@@ -1,6 +1,6 @@
 /* LocalKit service worker — caches the app shell for offline use. */
 
-const CACHE_NAME = 'localkit-shell-v0.8.0';
+const CACHE_NAME = 'localkit-shell-v0.9.0';
 const SHELL_FILES = [
   './index.html',
   './manifest.webmanifest',
@@ -24,6 +24,7 @@ const SHELL_FILES = [
   './js/features/inspector.js',
   './js/features/library.js',
   './js/features/logs.js',
+  './js/features/output-bundles.js',
   './js/features/pdf.js',
   './js/features/presets.js',
   './js/features/queue-context.js',
@@ -45,6 +46,7 @@ const SHELL_FILES = [
   './js/pdf/ranges.js',
   './js/pdf/state.js',
   './js/placeholders.js',
+  './js/presets/model.js',
   './js/pwa.js',
   './js/state.js',
   './js/storage.js',
@@ -83,6 +85,7 @@ const SHELL_FILES = [
   './styles/convert.css',
   './styles/drawer.css',
   './styles/inspector.css',
+  './styles/outputs.css',
   './styles/overlays.css',
   './styles/pdf.css',
   './styles/presets.css',
